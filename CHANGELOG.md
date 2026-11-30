@@ -2,6 +2,80 @@
 
 All notable changes to this project are documented here.
 
+## [0.3.0](https://github.com/RAMEN-Suite/ramen-core/compare/v0.2.0...v0.3.0) (2026-11-30)
+
+### ⚠ BREAKING CHANGES
+
+* **model:** Classifier names allow at most two consecutive combining marks
+  after NFC normalisation. Name generators shorten longer combining-mark runs.
+
+  * docs(model): clarify Hebrew classifier name restrictions
+
+  Explain that the combining-mark limit rejects some vocalised Hebrew spellings
+  and show an unpointed alternative. Keep the joining-control restriction and
+  the distinction from recorded string values explicit.
+* **model:** Classifier names are limited to 40 Unicode code points.
+  Creating and editing classifiers stores names in NFC. Unicode compatibility
+  variants of primitive type names are also reserved.
+
+  * docs(model): clarify classifier name normalisation and import behaviour
+
+  Explain Unicode identifier bounds, compatibility warnings and portable
+  schema validation. Distinguish NFC normalisation during editing from
+  preservation of imported spellings.
+
+  * fix(model)!: bound combining marks and avoid redundant schema checks
+
+  Repeat schema validation for name repair only when structural findings
+  affect a classifier with an invalid name. Preserve combined name and
+  base type findings, and verify schema pass counts for editing inputs.
+
+  Limit combining-mark runs after NFC, align generated names with that
+  limit and document the exclusion of ZWJ and ZWNJ from classifier names.
+* **model:** Named data types must no longer reuse primitive type names,
+  including alternative capitalisations.
+
+  * feat(model): warn about classifier names that differ only in case
+
+  Report model-scoped case conflicts across nodes and data types without
+  invalidating RMF or RAMEN projects. Preserve annotation warnings through
+  validation and allow export and import of warning-only models.
+
+  * feat(model)!: enforce identifier syntax for classifier names
+
+  Require Unicode identifier names for nodes and data types in the authored and
+  generated schemas. Retain free-text model and literal labels. Generate bounded
+  Copy suffixes for cloned nodes and avoid existing local classifier names when
+  cloning connected nodes.
+* **model:** Node and data type names must start with a Unicode letter and
+  contain only letters, numbers or underscores. Names with spaces or punctuation
+  are no longer accepted. Cloned node names use Copy suffixes instead of (copy).
+
+  * fix(model)!: validate Unicode classifier names portably and precisely
+
+  Keep exported schemas portable by checking Unicode identifier syntax in Core.
+  Report invalid names at their name field while preserving other schema errors
+  within the same classifier.
+
+  Normalise edited names to NFC, compare canonical equivalents and detect
+  Unicode compatibility collisions. Preserve imported spellings, share the
+  length bound with name generators and document standalone clone collision handling.
+* **model:** Nodes and data types declared or explicitly used on one model level
+  must now have distinct names across classifier kinds.
+
+  * feat(model)!: reserve built-in data type names
+
+  Reject declarations named String, Boolean, Integer, Float or Object regardless of case,
+   while retaining built-in property references and independent node names.
+
+### Features
+
+* **model:** enforce consistent classifier naming rules ([#13](https://github.com/RAMEN-Suite/ramen-core/issues/13)) ([49de4ca](https://github.com/RAMEN-Suite/ramen-core/commit/49de4cade166f4f79d1446089eaf30a8ba7b589b))
+
+### Performance
+
+* **model:** reuse structural validation of unchanged declarations ([#14](https://github.com/RAMEN-Suite/ramen-core/issues/14)) ([1309c9c](https://github.com/RAMEN-Suite/ramen-core/commit/1309c9c66c78c0d0a17e2c721def0eda4c1f2dab))
+
 ## [0.2.0](https://github.com/RAMEN-Suite/ramen-core/compare/v0.1.0...v0.2.0) (2026-11-23)
 
 ### ⚠ BREAKING CHANGES

@@ -10,7 +10,7 @@ An annotation shape may declare properties that do not belong to the shared Anno
 
 All properties on the Annotation node and its ancestors apply automatically to every annotation shape, including optional fields. A shape adds its own properties and cannot redeclare a shared name. Separate shapes may independently use the same property name with different data types or constraints. Invalid JSON Schema expressions on shape-owned properties are reported during model validation.
 
-Annotation definitions, their own properties and constraints share the owning model's ID space. Each declaration needs a unique ID. Deleting a shape leaves shared node properties intact.
+Annotation shapes, their own properties and constraints share the owning model's ID space. Each declaration needs a unique ID. Deleting a shape leaves shared node properties intact.
 
 ## Allow a role annotation
 

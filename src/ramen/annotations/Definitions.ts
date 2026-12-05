@@ -7,7 +7,7 @@ import { RAMEN_PROJECT_SCHEMA_URI, RamenModelFormat, type RamenModelDocument } f
 /** Property declared directly by one annotation shape. */
 export type AnnotationShapeProperty = Attribute;
 
-/** Relations counted together for one closed RAMEN annotation definition. */
+/** Relations counted together for one closed RAMEN annotation shape. */
 export interface AnnotationShapeRelation {
   readonly relationIds: readonly Ref[];
   readonly direction: 'outgoing' | 'incoming';
@@ -85,7 +85,7 @@ export class AnnotationShapes {
   }
 
   private static write<T extends Model>(model: T, annotations: readonly AnnotationShape[]): T {
-    if (model.$schema !== RAMEN_PROJECT_SCHEMA_URI) throw new Error('Annotation definitions require a RAMEN project model.');
+    if (model.$schema !== RAMEN_PROJECT_SCHEMA_URI) throw new Error('Annotation shapes require a RAMEN project model.');
     annotations = ModelDescriptions.copy(annotations);
     if (!AnnotationShapeSchemaValidator.isValid({ annotations: annotations })) {
       throw new Error('Invalid annotation shapes.');

@@ -12,7 +12,7 @@ import { AnnotationShapeSchemaValidator } from '../annotations/Schema.js';
 import { RamenModelFormat } from '../Document.js';
 import { RamenValidator } from '../validation/ModelValidator.js';
 
-/** One added, removed, or changed RAMEN annotation definition. */
+/** One added, removed, or changed RAMEN annotation shape. */
 export interface AnnotationShapeChange {
   readonly action: 'added' | 'removed' | 'changed';
   readonly modelId: Id;

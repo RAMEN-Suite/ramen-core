@@ -10,7 +10,7 @@ export enum RAMEN_VALIDATION_ERROR {
   BASE_MODEL_INVALID = 'RAMEN_BASE_MODEL_INVALID',
   /** The `annotations` section does not match its schema. */
   ANNOTATIONS_INVALID = 'RAMEN_ANNOTATIONS_INVALID',
-  /** An annotation definition reuses an ID already declared in its model. */
+  /** An annotation shape reuses an ID already declared in its model. */
   ANNOTATION_ID_DUPLICATE = 'RAMEN_ANNOTATION_ID_DUPLICATE',
   /** An annotation shape name is empty. */
   ANNOTATION_TYPE_EMPTY = 'RAMEN_ANNOTATION_TYPE_EMPTY',

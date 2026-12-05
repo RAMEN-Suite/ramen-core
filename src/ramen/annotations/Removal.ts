@@ -13,13 +13,13 @@ import { ModelWorkspace } from '../../model/editing/Workspace.js';
 import { RamenModelFormat, type RamenModelDocument } from '../Document.js';
 import { AnnotationShapes, type AnnotationShapeRelation, type AnnotationShape } from './Definitions.js';
 
-/** Node removal plus annotation declarations removed or changed by the edit. */
+/** Node removal plus annotation shapes removed or changed by the edit. */
 export interface RamenNodeRemovalPreview extends NodeRemovalPreview {
   readonly annotations: readonly WorkspaceElement[];
   readonly updatedAnnotations: readonly WorkspaceElement[];
 }
 
-/** Relation removal plus annotation declarations whose rules would change. */
+/** Relation removal plus annotation shapes whose rules would change. */
 export interface RamenRelationRemovalPreview {
   readonly relations: readonly WorkspaceElement[];
   readonly updatedAnnotations: readonly WorkspaceElement[];

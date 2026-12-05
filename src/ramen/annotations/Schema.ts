@@ -3,7 +3,7 @@ import { ModelSchemaValidator } from '../../model/index.js';
 import { compileSchema, JsonError } from 'json-schema-library';
 import schema from '../../resources/schemas/ramen-annotations.schema.json';
 
-/** Canonical identifier of the reusable RAMEN annotation definition schema. */
+/** Canonical identifier of the reusable RAMEN annotation shape schema. */
 export const RAMEN_ANNOTATION_SCHEMA_URI: string = 'https://ramen-schema.org/ramen/1.0.0/annotations.schema.json';
 
 /** Validates an object containing RAMEN annotation shapes. */
@@ -17,7 +17,7 @@ export class AnnotationShapeSchemaValidator {
     return this.schemaNode;
   }
 
-  /** Reports whether an unknown value conforms to the annotation definition schema. */
+  /** Reports whether an unknown value conforms to the annotation shape schema. */
   public static isValid(input: unknown): boolean {
     return this.schemaNode.validate(input ?? null).valid;
   }

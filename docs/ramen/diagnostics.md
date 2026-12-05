@@ -19,7 +19,7 @@ RAMEN returns the [generic RMF diagnostics](../rmf/diagnostics.md) and the addit
 | `RAMEN_BASE_MODEL_VERSION_UNSUPPORTED` | The imported RAMEN reference version is not supported by this library.                                                         |
 | `RAMEN_BASE_MODEL_INVALID`             | The imported reference does not match the current RAMEN vocabulary.                                                            |
 | `RAMEN_ANNOTATIONS_INVALID`            | The `annotations` section does not match its schema.                                                                           |
-| `RAMEN_ANNOTATION_ID_DUPLICATE`        | An annotation definition reuses an ID already declared in its model.                                                           |
+| `RAMEN_ANNOTATION_ID_DUPLICATE`        | An annotation shape reuses an ID already declared in its model.                                                                |
 | `RAMEN_ANNOTATION_TYPE_EMPTY`          | An annotation shape name is empty.                                                                                             |
 | `RAMEN_ANNOTATION_TYPE_DUPLICATE`      | A type is declared twice for one Annotation node or redeclares an inherited type.                                              |
 | `RAMEN_ANNOTATION_NODE_INVALID`        | A type belongs to a node that does not refine RAMEN Annotation.                                                                |

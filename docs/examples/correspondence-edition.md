@@ -92,4 +92,4 @@ research.refersTo(RAMEN_ELEMENT.ANNOTATION, place);
 research.refersTo(RAMEN_ELEMENT.ANNOTATION, correspondent);
 ```
 
-Every level chooses its permitted relationships again. The six annotation definitions remain available without being declared again. See [Use Annotations](../ramen/annotations.md) for their rules.
+Every level chooses its permitted relationships again. The six annotation shapes remain available without being declared again. See [Use Annotations](../ramen/annotations.md) for their rules.

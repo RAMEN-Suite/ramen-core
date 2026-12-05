@@ -93,7 +93,7 @@ export type AnnotationShapeInput = {
   readonly relations?: readonly AnnotationShapeRelationInput[];
 } & ({ readonly node: Node; readonly nodeId?: Ref } | { readonly node?: Node; readonly nodeId: Ref });
 
-/** Editable fields of a locally declared annotation definition. */
+/** Editable fields of a locally declared annotation shape. */
 export interface AnnotationShapeUpdate {
   readonly type?: string;
   readonly description?: string;
@@ -372,12 +372,12 @@ export class RamenModel extends ModelDraft<RamenAdvisor> {
     return this.connectBy(annotation, target, undefined, this.family('REFERS_TO'));
   }
 
-  /** Shows nodes, relationships and annotation declarations affected by removing a node. */
+  /** Shows nodes, relationships and annotation shapes affected by removing a node. */
   public override previewNodeRemoval(nodeId: Id): RamenNodeRemovalPreview {
     return new AnnotationRemoval(this.workspace).preview(super.previewNodeRemoval(nodeId));
   }
 
-  /** Shows relationships and annotation declarations affected by removing a relationship. */
+  /** Shows relationships and annotation shapes affected by removing a relationship. */
   public override previewRelationRemoval(relationId: Id): RamenRelationRemovalPreview {
     const preview: RelationRemovalPreview = super.previewRelationRemoval(relationId);
     const details: RamenNodeRemovalPreview = new AnnotationRemoval(this.workspace).preview({

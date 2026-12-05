@@ -13,7 +13,7 @@ The package includes six JSON schemas. Use a **file schema** for export and impo
 | Schema                                                                                        | Purpose                                                                                                                                                           |
 | --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [model.schema.json](https://ramen-schema.org/model/1.0.0/schema.json)                         | One generic RMF model level, including its nodes, data types, properties, relationships and imports. Matches {@link model.Modeller.getModel getModel()}.          |
-| [ramen-project.schema.json](https://ramen-schema.org/ramen/1.0.0/project.schema.json)         | One RAMEN project level. Adds annotation definitions to the generic model structure. Matches {@link ramen.RamenModel.getModel getModel()}.                        |
+| [ramen-project.schema.json](https://ramen-schema.org/ramen/1.0.0/project.schema.json)         | One RAMEN project level. Adds annotation shapes to the generic model structure. Matches {@link ramen.RamenModel.getModel getModel()}.                             |
 | [ramen-annotations.schema.json](https://ramen-schema.org/ramen/1.0.0/annotations.schema.json) | The `annotations` section and its reusable definitions. Included in the RAMEN project schema. It describes permitted annotation shapes, not recorded annotations. |
 
 ## Exchange files
@@ -21,7 +21,7 @@ The package includes six JSON schemas. Use a **file schema** for export and impo
 | Schema                                                                          | Purpose                                                                                                                                                          |
 | ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [model-file.schema.json](https://ramen-schema.org/model/1.0.0/file.schema.json) | One RMF export containing the selected level and its predecessors. Shared declaration lists preserve ownership and inheritance so import can restore the levels. |
-| [ramen-file.schema.json](https://ramen-schema.org/ramen/1.0.0/file.schema.json) | The RAMEN export format. Also preserves annotation definitions and their declaring levels.                                                                       |
+| [ramen-file.schema.json](https://ramen-schema.org/ramen/1.0.0/file.schema.json) | The RAMEN export format. Also preserves annotation shapes and their declaring levels.                                                                            |
 
 See [RMF export and import](rmf/exchange.md) and [RAMEN export and import](ramen/export.md).
 

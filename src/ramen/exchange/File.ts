@@ -8,12 +8,12 @@ import { RamenModelFormat, type RamenModelDocument } from '../Document.js';
 import type { AnnotationShape } from '../annotations/Definitions.js';
 import fileSchema from '../../resources/schemas/ramen-file.schema.json';
 
-/** One RAMEN graph with original annotation declarations and retained inheritance. */
+/** One RAMEN graph with original annotation shapes and retained inheritance. */
 export interface RamenFile extends ModelFile {
   readonly annotations: readonly Owned<AnnotationShape>[];
 }
 
-/** Adds RAMEN annotation declarations to generic single-file exchange. */
+/** Adds RAMEN annotation shapes to generic single-file exchange. */
 export class RamenFiles {
   private static readonly schema: SchemaNode = compileSchema(fileSchema);
 

@@ -35,7 +35,7 @@ export interface PropertyOption {
   readonly cardinalityOptions: readonly Bounds[];
 }
 
-/** Relation that can be selected for an annotation definition. */
+/** Relation that can be selected for an annotation shape. */
 export interface RelationOption {
   readonly modelId: Id;
   readonly relationId: Id;
@@ -56,7 +56,7 @@ export interface RelationOption {
   readonly relationIds?: readonly Ref[];
 }
 
-/** Complete creation options for an annotation definition. */
+/** Complete creation options for an annotation shape. */
 export interface AnnotationShapeOptions {
   readonly properties: readonly PropertyOption[];
   readonly relations: readonly RelationOption[];

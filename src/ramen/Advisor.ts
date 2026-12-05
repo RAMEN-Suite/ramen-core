@@ -105,7 +105,7 @@ export class RamenAdvisor extends ModelAdvisor {
     );
   }
 
-  /** Lists valid property, relation, target and cardinality options for a new annotation definition. */
+  /** Lists valid property, relation, target and cardinality options for a new annotation shape. */
   public suggestAnnotationShapeOptions(modelId: Id, annotationNodeId: Id): AnnotationShapeOptions | undefined {
     return this.annotationAdvisor.suggestOptions(modelId, annotationNodeId);
   }

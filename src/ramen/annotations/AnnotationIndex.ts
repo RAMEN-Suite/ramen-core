@@ -4,7 +4,7 @@ import { AnnotationShape } from './Definitions.js';
 import { RamenModelFormat } from '../Document.js';
 import { RAMEN_ELEMENT, RAMEN_MODEL } from '../ReferenceModel.js';
 
-/** Annotation definition resolved together with the model that declares it. */
+/** Annotation shape resolved together with the model that declares it. */
 export interface ResolvedAnnotationShape {
   readonly modelId: Id;
   readonly annotation: AnnotationShape;

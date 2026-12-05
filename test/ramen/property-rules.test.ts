@@ -82,7 +82,7 @@ void test('shape properties are independent declarations with unique identifiers
   assert.equal(RamenModel.import(model.export()).validate().valid, true);
 });
 
-void test('an annotation declaration cannot reuse its node ID', (): void => {
+void test('an annotation shape cannot reuse its node ID', (): void => {
   const model: RamenModel = RamenModel.create('Edition');
   const node: Node = model.createNode({ name: 'Annotation', refines: RAMEN_ELEMENT.ANNOTATION }).element;
   model.createAnnotationShape({ node, type: 'note' });

@@ -58,7 +58,7 @@ void test('cached RAMEN documents still check annotation references and recover 
   equivalent(model);
 });
 
-void test('edited RAMEN nodes retain full validation of inherited rules and annotation declarations', (): void => {
+void test('edited RAMEN nodes retain full validation of inherited rules and annotation shapes', (): void => {
   const model: RamenModel = RamenModel.create('Edition');
   const letter: Node = model.createNode({ name: 'Letter', refines: RAMEN_ELEMENT.COLLECTION }).element;
   const comment: AnnotationShape = model.createAnnotationShape({ nodeId: RAMEN_ELEMENT.ANNOTATION, type: 'comment' }).element;

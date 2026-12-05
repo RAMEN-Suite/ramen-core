@@ -1,43 +1,41 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://ramen-schema.org/ramen/1.0.0/file.schema.json",
-  "title": "RAMEN shared model graph",
-  "description": "One graph retaining inheritance and original declarations. Model headers and declaration ownership allow lossless splitting. References resolve relative to the declaring model; inherited features are computed by the library, not copied into this file.",
+  "title": "RAMEN model file",
+  "description": "All model levels of a project in one file. Each declaration appears once with its declaring model, so the file can be split back into models. References resolve relative to the declaring model; inherited properties are not copied.",
   "type": "object",
   "additionalProperties": false,
   "required": ["$schema", "id", "models", "classifiers", "relations", "annotations"],
   "properties": {
     "$schema": { "const": "https://ramen-schema.org/ramen/1.0.0/file.schema.json" },
-    "id": {
-      "$ref": "#/$defs/Id",
-      "description": "Identity of the exported project, matching one model header. Its context preserves relation restrictions."
-    },
+    "id": { "$ref": "#/$defs/Id", "description": "Identifier of the exported project model. It matches one entry in models." },
     "project": {
       "type": "object",
       "additionalProperties": false,
       "required": ["name", "description"],
       "properties": { "name": { "type": "string", "minLength": 1 }, "description": { "type": "string" } },
-      "description": "Project name and description, independent of individual model level names."
+      "description": "Name and description of the project, independent of the model level names."
     },
     "models": {
       "type": "array",
       "minItems": 1,
       "items": { "$ref": "#/$defs/Header" },
-      "description": "Original metadata and imports only; declarations live in the shared arrays."
+      "description": "Metadata and imports of each model level. Declarations are in the shared arrays."
     },
     "classifiers": {
       "type": "array",
-      "items": { "oneOf": [{ "$ref": "#/$defs/OwnedNode" }, { "$ref": "#/$defs/OwnedDataType" }] }
+      "items": { "oneOf": [{ "$ref": "#/$defs/OwnedNode" }, { "$ref": "#/$defs/OwnedDataType" }] },
+      "description": "Node types and data types of all model levels, each with its declaring model."
     },
     "relations": {
       "type": "array",
       "items": { "$ref": "#/$defs/OwnedRelation" },
-      "description": "All original relation declarations. Presence does not automatically permit use at every model level."
+      "description": "Relation types of all model levels. A declaration does not permit its use on every level."
     },
     "annotations": {
       "type": "array",
       "items": { "$ref": "#/$defs/OwnedAnnotationShape" },
-      "description": "Each annotation shape is declared once. It can belong to a project while referring to the unchanged RAMEN Annotation node."
+      "description": "Annotation shapes of all model levels, each declared once. A project shape can use the unchanged RAMEN Annotation node."
     }
   },
   "$defs": {
@@ -45,87 +43,97 @@
       "type": "string",
       "pattern": "^[A-Za-z0-9_-]+$",
       "minLength": 16,
-      "$comment": "Stable local identifier (minimum length 16)."
+      "description": "Stable identifier of at least 16 characters."
     },
     "Version": {
       "type": "string",
       "pattern": "^(?:0|[1-9]\\d*)\\.(?:0|[1-9]\\d*)\\.(?:0|[1-9]\\d*)(?:-[0-9A-Za-z-.]+)?(?:\\+[0-9A-Za-z-.]+)?$",
-      "$comment": "Semantic version string (MAJOR.MINOR.PATCH)."
+      "description": "Semantic version: MAJOR.MINOR.PATCH."
     },
     "BuiltinType": {
       "type": "string",
       "enum": ["String", "Boolean", "Integer", "Float", "Object"],
-      "$comment": "Built-in JSON value types. Object excludes arrays and null."
+      "description": "Built-in JSON value type. Object excludes arrays and null."
     },
-    "LocalRef": { "$ref": "#/$defs/Id" },
+    "LocalRef": { "$ref": "#/$defs/Id", "description": "Reference to an element of the same model." },
     "QualifiedRef": {
       "type": "string",
       "pattern": "^[A-Za-z0-9_-]{16,}:[A-Za-z0-9_-]{16,}$",
-      "$comment": "Qualified reference into an imported model: 'modelId:id'."
+      "description": "Reference to an element of an imported model, written modelId:id."
     },
     "Ref": {
       "oneOf": [{ "$ref": "#/$defs/LocalRef" }, { "$ref": "#/$defs/QualifiedRef" }],
-      "$comment": "Reference to a local or imported element."
+      "description": "Reference to a local or imported element."
     },
     "TypeRef": {
       "oneOf": [{ "$ref": "#/$defs/BuiltinType" }, { "$ref": "#/$defs/Ref" }],
-      "$comment": "Reference to a builtin or user-defined datatype."
+      "description": "Reference to a built-in or declared data type."
     },
     "Import": {
       "type": "object",
       "required": ["modelUri", "modelId", "version"],
       "additionalProperties": false,
-      "$comment": "Import declaration for another model.",
+      "description": "A model this model builds on.",
       "properties": {
-        "modelUri": { "type": "string", "format": "uri" },
-        "modelId": { "$ref": "#/$defs/Id" },
+        "modelUri": { "type": "string", "format": "uri", "description": "Location of the imported model." },
+        "modelId": { "$ref": "#/$defs/Id", "description": "Identifier of the imported model." },
         "name": {
           "type": "string",
           "minLength": 1,
-          "description": "Optional display label for the import; model identity and resolution use modelId, modelUri, and version."
+          "description": "Optional display label. Identity and resolution use modelId, modelUri and version."
         },
-        "version": { "$ref": "#/$defs/Version", "$comment": "Exact imported model version required for reproducible resolution." }
+        "version": { "$ref": "#/$defs/Version", "description": "Exact version of the imported model." }
       }
     },
     "Bounds": {
       "type": "object",
       "required": ["lowerBound", "upperBound"],
       "additionalProperties": false,
-      "$comment": "Multiplicity bounds.",
+      "description": "Minimum and maximum number of values or connections.",
       "properties": {
-        "lowerBound": { "type": "integer", "minimum": 0, "$comment": "Minimum cardinality." },
-        "upperBound": { "type": "integer", "minimum": -1, "$comment": "Maximum cardinality (-1 means unbounded)." }
+        "lowerBound": { "type": "integer", "minimum": 0, "description": "Minimum number." },
+        "upperBound": { "type": "integer", "minimum": -1, "description": "Maximum number; -1 sets no maximum." }
       }
     },
     "Constraint": {
-      "description": "A rule declared in the model and evaluated against captured data. Model well-formedness is checked separately by model validation.",
+      "description": "A rule that recorded values must satisfy, written as an expression in a named rule language. Model well-formedness is checked separately.",
       "type": "object",
       "required": ["id", "name", "language", "expression"],
       "additionalProperties": false,
-      "$comment": "Declarative semantic constraint evaluated by tools.",
       "properties": {
         "id": { "$ref": "#/$defs/Id" },
-        "name": { "type": "string" },
-        "language": { "type": "string" },
-        "expression": { "oneOf": [{ "type": "string" }, { "type": "object" }] },
-        "severity": { "type": "string", "enum": ["error", "warn", "info"], "default": "error" },
-        "message": { "type": "string" },
-        "code": { "type": "string" },
+        "name": { "type": "string", "description": "Display name of the rule." },
+        "language": { "type": "string", "description": "Rule language, such as format, regex or json-schema." },
+        "expression": {
+          "oneOf": [{ "type": "string" }, { "type": "object" }],
+          "description": "The rule, as a string or object depending on the language."
+        },
+        "severity": {
+          "type": "string",
+          "enum": ["error", "warn", "info"],
+          "default": "error",
+          "description": "error fails validation; warn and info only report a finding."
+        },
+        "message": { "type": "string", "description": "Message reported when the rule fails." },
+        "code": { "type": "string", "description": "Diagnostic code reported when the rule fails." },
         "ext": {
           "type": "object",
           "additionalProperties": true,
-          "description": "Opaque tool metadata for this constraint; it has no RMF validation semantics.",
+          "description": "Tool metadata for this constraint. It has no model semantics.",
           "default": {}
         },
         "description": { "$ref": "#/$defs/Description" }
       }
     },
-    "Classifier": { "oneOf": [{ "$ref": "#/$defs/Node" }, { "$ref": "#/$defs/DataType" }] },
+    "Classifier": {
+      "oneOf": [{ "$ref": "#/$defs/Node" }, { "$ref": "#/$defs/DataType" }],
+      "description": "A node type or a data type."
+    },
     "Node": {
       "type": "object",
       "required": ["kind", "id", "name", "superTypes", "attributes"],
       "additionalProperties": false,
-      "$comment": "Node type (class) declaration.",
+      "description": "A node type: a kind of recorded object with its properties.",
       "properties": {
         "kind": { "const": "Node" },
         "id": { "$ref": "#/$defs/Id" },
@@ -133,21 +141,31 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 40,
-          "$comment": "Core validates Unicode identifier syntax separately and normalises edited names to NFC."
+          "description": "Name of the node type. Core checks the identifier syntax separately and stores names in Unicode NFC."
         },
         "superTypes": {
-          "description": "The node refined by this declaration. Models with imports must declare exactly one base node; only models without imports may declare nodes without a base. Existing imported nodes can be reused without a local declaration. The model validator checks this contextual rule.",
+          "description": "The node this node refines. In a model with imports, every node refines exactly one node; only a model without imports may declare nodes without one.",
           "type": "array",
           "items": { "$ref": "#/$defs/Ref" },
           "default": [],
           "maxItems": 1
         },
-        "attributes": { "type": "array", "items": { "$ref": "#/$defs/Attribute" }, "default": [] },
-        "constraints": { "type": "array", "items": { "$ref": "#/$defs/Constraint" }, "default": [] },
+        "attributes": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/Attribute" },
+          "default": [],
+          "description": "Properties declared on this node. Inherited properties are not repeated."
+        },
+        "constraints": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/Constraint" },
+          "default": [],
+          "description": "Rules applied to each record of this node."
+        },
         "ext": {
           "type": "object",
           "additionalProperties": true,
-          "description": "Opaque tool metadata for this node; it has no RMF model semantics.",
+          "description": "Tool metadata for this node. It has no model semantics.",
           "default": {}
         },
         "description": { "$ref": "#/$defs/Description" }
@@ -157,7 +175,7 @@
       "type": "object",
       "required": ["kind", "id", "name", "baseType"],
       "additionalProperties": false,
-      "$comment": "User-defined datatype with a JSON-compatible representation; scalar literals make the value domain an enumeration.",
+      "description": "A data type built on a JSON value type. Literals limit it to a list of permitted values.",
       "properties": {
         "kind": { "const": "DataType" },
         "id": { "$ref": "#/$defs/Id" },
@@ -165,23 +183,25 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 40,
-          "$comment": "Core validates Unicode identifier syntax separately and normalises edited names to NFC."
+          "description": "Name of the data type. Core checks the identifier syntax separately and stores names in Unicode NFC."
         },
-        "baseType": {
-          "$ref": "#/$defs/BuiltinType",
-          "$comment": "Value representation validated before datatype literals and constraints."
-        },
+        "baseType": { "$ref": "#/$defs/BuiltinType", "description": "JSON value type, checked before literals and constraints." },
         "literals": {
-          "description": "A non-empty enumeration. String literals use literal exactly as written, or name when literal is absent. Numeric literals require value. Boolean enumerations are not supported; use the Boolean primitive instead.",
+          "description": "Permitted values. String literals store literal, or name if literal is absent; Integer and Float literals store value. Boolean types cannot have literals.",
           "type": "array",
           "items": { "$ref": "#/$defs/Literal" },
           "minItems": 1
         },
-        "constraints": { "type": "array", "items": { "$ref": "#/$defs/Constraint" }, "default": [] },
+        "constraints": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/Constraint" },
+          "default": [],
+          "description": "Rules applied to every value of this type."
+        },
         "ext": {
           "type": "object",
           "additionalProperties": true,
-          "description": "Opaque tool metadata for this data type; it has no RMF model semantics.",
+          "description": "Tool metadata for this data type. It has no model semantics.",
           "default": {}
         },
         "description": { "$ref": "#/$defs/Description" }
@@ -191,23 +211,25 @@
       "type": "object",
       "required": ["id", "name"],
       "additionalProperties": false,
-      "$comment": "Enumeration literal.",
+      "description": "One permitted value of a data type.",
       "properties": {
         "id": { "$ref": "#/$defs/Id" },
-        "name": { "type": "string" },
+        "name": { "type": "string", "description": "Display name. A String literal without literal also stores it." },
         "value": {
           "type": "number",
-          "description": "Numeric value represented by this literal. Integer data types require a whole number; Float data types also allow fractions."
+          "description": "Stored value of an Integer or Float literal. Integer types require a whole number."
         },
-        "literal": {
-          "type": "string",
-          "description": "String value represented by this literal; name remains its display label."
+        "literal": { "type": "string", "description": "Stored value of a String literal." },
+        "constraints": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/Constraint" },
+          "default": [],
+          "description": "Rules applied only to values matching this literal."
         },
-        "constraints": { "type": "array", "items": { "$ref": "#/$defs/Constraint" }, "default": [] },
         "ext": {
           "type": "object",
           "additionalProperties": true,
-          "description": "Opaque tool metadata for this literal; it has no RMF model semantics.",
+          "description": "Tool metadata for this literal. It has no model semantics.",
           "default": {}
         },
         "description": { "$ref": "#/$defs/Description" }
@@ -217,37 +239,42 @@
       "type": "object",
       "required": ["id", "name", "typeId", "bounds"],
       "additionalProperties": false,
-      "$comment": "Structural attribute (property) of a node type.",
+      "description": "A property of a node type.",
       "properties": {
         "id": { "$ref": "#/$defs/Id" },
-        "name": { "type": "string" },
-        "typeId": { "$ref": "#/$defs/TypeRef" },
-        "bounds": { "$ref": "#/$defs/Bounds" },
+        "name": { "type": "string", "description": "Name of the property in recorded data." },
+        "typeId": { "$ref": "#/$defs/TypeRef", "description": "Data type of the values." },
+        "bounds": { "$ref": "#/$defs/Bounds", "description": "Number of values one record can have." },
         "isKey": {
           "type": "boolean",
           "default": false,
-          "description": "Marks the sole key of this node type, including inherited attributes. Requires cardinality 1..1. Values must be unique across records of the declaring node and all its refinements in the complete validated data graph. Independent key declarations have separate uniqueness scopes."
+          "description": "Marks the key of the node, inherited properties included; a node has at most one. Requires bounds 1..1. Values must be unique among records of the declaring node and its refinements in the validated graph."
         },
         "isReadOnly": {
           "type": "boolean",
           "default": false,
-          "description": "Marks a value that tools assign by generating or computing it, such as an identifier or a timestamp, rather than one people enter. Data-entry tools display the value but do not offer it for editing. Validation checks it like any other value."
+          "description": "Tools generate or compute the value, such as an identifier or a timestamp; people do not enter it. Validation checks it like any other value."
         },
         "isOrdered": {
           "type": "boolean",
           "default": true,
-          "description": "For a multi-valued attribute, array position carries domain meaning when true. The current validator does not impose a canonical order."
+          "description": "The position of values in a multi-valued property carries meaning. Validation does not check an order."
         },
         "isUnique": {
           "type": "boolean",
           "default": true,
-          "description": "For one data record, a multi-valued attribute must not contain duplicate values when true. This is distinct from key uniqueness across records."
+          "description": "A multi-valued property must not repeat a value within one record. Unrelated to key uniqueness across records."
         },
-        "constraints": { "type": "array", "items": { "$ref": "#/$defs/Constraint" }, "default": [] },
+        "constraints": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/Constraint" },
+          "default": [],
+          "description": "Rules applied to each value of this property."
+        },
         "ext": {
           "type": "object",
           "additionalProperties": true,
-          "description": "Opaque tool metadata for this attribute; it has no RMF model semantics.",
+          "description": "Tool metadata for this property. It has no model semantics.",
           "default": {}
         },
         "description": { "$ref": "#/$defs/Description" }
@@ -257,19 +284,30 @@
       "type": "object",
       "required": ["kind", "id", "superTypes", "name", "from", "to"],
       "additionalProperties": false,
-      "$comment": "Relation type connecting node types.",
+      "description": "A relation type connecting a source node type to a target node type.",
       "properties": {
         "kind": { "const": "Relation" },
         "id": { "$ref": "#/$defs/Id" },
-        "superTypes": { "type": "array", "items": { "$ref": "#/$defs/Ref" }, "default": [], "maxItems": 1 },
-        "name": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]*$" },
-        "from": { "$ref": "#/$defs/RelationEnd" },
-        "to": { "$ref": "#/$defs/RelationEnd" },
-        "constraints": { "type": "array", "items": { "$ref": "#/$defs/Constraint" }, "default": [] },
+        "superTypes": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/Ref" },
+          "default": [],
+          "maxItems": 1,
+          "description": "The relation this relation refines."
+        },
+        "name": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]*$", "description": "Name in upper snake case, such as PART_OF." },
+        "from": { "$ref": "#/$defs/RelationEnd", "description": "Source end." },
+        "to": { "$ref": "#/$defs/RelationEnd", "description": "Target end." },
+        "constraints": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/Constraint" },
+          "default": [],
+          "description": "Rules applied to each recorded connection of this type."
+        },
         "ext": {
           "type": "object",
           "additionalProperties": true,
-          "description": "Opaque tool metadata for this relation; it has no RMF model semantics.",
+          "description": "Tool metadata for this relation. It has no model semantics.",
           "default": {}
         },
         "description": { "$ref": "#/$defs/Description" }
@@ -279,16 +317,21 @@
       "type": "object",
       "required": ["id", "nodeId", "bounds"],
       "additionalProperties": false,
-      "$comment": "Association end with node reference and cardinality.",
+      "description": "One end of a relation: a node type and its bounds.",
       "properties": {
         "id": { "$ref": "#/$defs/Id" },
-        "nodeId": { "$ref": "#/$defs/Ref" },
-        "bounds": { "$ref": "#/$defs/Bounds" },
-        "constraints": { "type": "array", "items": { "$ref": "#/$defs/Constraint" }, "default": [] },
+        "nodeId": { "$ref": "#/$defs/Ref", "description": "Node type at this end." },
+        "bounds": { "$ref": "#/$defs/Bounds", "description": "Number of records at this end for one record at the other end." },
+        "constraints": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/Constraint" },
+          "default": [],
+          "description": "Rules applied to records at this end."
+        },
         "ext": {
           "type": "object",
           "additionalProperties": true,
-          "description": "Opaque tool metadata for this relation end; it has no RMF model semantics.",
+          "description": "Tool metadata for this relation end. It has no model semantics.",
           "default": {}
         }
       }
@@ -296,23 +339,35 @@
     "Description": {
       "type": "string",
       "maxLength": 2000,
-      "description": "Optional plain-text documentation of a definition. It does not constrain captured data."
+      "description": "Plain-text documentation. It does not constrain recorded data."
     },
-    "RamenId": { "type": "string", "pattern": "^[A-Za-z0-9_-]{16,}$" },
-    "RamenRef": { "type": "string", "pattern": "^(?:[A-Za-z0-9_-]{16,}|[A-Za-z0-9_-]{16,}:[A-Za-z0-9_-]{16,})$" },
+    "RamenId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{16,}$",
+      "description": "Stable identifier of at least 16 characters."
+    },
+    "RamenRef": {
+      "type": "string",
+      "pattern": "^(?:[A-Za-z0-9_-]{16,}|[A-Za-z0-9_-]{16,}:[A-Za-z0-9_-]{16,})$",
+      "description": "Reference to a local or imported element."
+    },
     "RamenBounds": {
       "type": "object",
       "required": ["lowerBound", "upperBound"],
       "additionalProperties": false,
-      "properties": { "lowerBound": { "type": "integer", "minimum": 0 }, "upperBound": { "type": "integer", "minimum": -1 } }
+      "properties": {
+        "lowerBound": { "type": "integer", "minimum": 0 },
+        "upperBound": { "type": "integer", "minimum": -1, "description": "Maximum number; -1 sets no maximum." }
+      },
+      "description": "Minimum and maximum number of connections."
     },
     "RamenAnnotationShapeProperty": {
-      "description": "A property declared only for this annotation shape. Shared node properties apply automatically.",
+      "description": "A property declared only for this shape. Properties of the annotation node apply automatically.",
       "$ref": "#/$defs/Attribute"
     },
     "RamenAnnotationShapeRelation": {
       "type": "object",
-      "description": "Selects one or more modelled relations for this annotation shape. Their matches share one cardinality interval.",
+      "description": "Relations permitted for this shape, counted together against one set of bounds.",
       "required": ["relationIds", "direction", "bounds"],
       "additionalProperties": false,
       "properties": {
@@ -321,46 +376,43 @@
           "minItems": 1,
           "uniqueItems": true,
           "items": { "$ref": "#/$defs/RamenRef" },
-          "description": "References to modelled relations counted together. Their endpoint types determine which nodes can be connected."
+          "description": "Relations counted together. Their end node types determine what can be connected."
         },
         "direction": {
           "enum": ["outgoing", "incoming"],
-          "description": "Direction viewed from the Annotation node. An incoming HAS_ANNOTATION relation determines a permitted carrier such as Text or Image."
+          "description": "Direction seen from the annotation. An incoming HAS_ANNOTATION determines what the annotation is attached to, such as a Text."
         },
         "bounds": {
           "$ref": "#/$defs/RamenBounds",
-          "description": "Total number of matching relations allowed for one annotation; it must not widen the modelled cardinality."
+          "description": "Total number of matching connections per annotation. It must not widen the bounds of the relations."
         }
       }
     },
     "RamenAnnotationShape": {
       "type": "object",
-      "description": "One closed type value scoped to an Annotation node and inherited by refinements of that node.",
+      "description": "One kind of annotation, selected by the annotation's type value. Declared on an annotation node and inherited by its refinements.",
       "required": ["id", "annotationId", "type", "properties", "relations"],
       "additionalProperties": false,
       "properties": {
-        "id": {
-          "$ref": "#/$defs/RamenId",
-          "description": "Stable identifier of this type declaration, separate from its serialised type value."
-        },
+        "id": { "$ref": "#/$defs/RamenId", "description": "Stable identifier of the shape, separate from its type value." },
         "annotationId": {
           "$ref": "#/$defs/RamenRef",
-          "description": "Annotation node on which this type is declared. It may be the imported RAMEN Annotation node."
+          "description": "Annotation node the shape belongs to, such as the RAMEN Annotation node."
         },
         "type": {
           "type": "string",
           "minLength": 1,
-          "description": "Required value of the Annotation.type property in data using this declaration."
+          "description": "Value of the annotation's type property that selects this shape."
         },
         "properties": {
           "type": "array",
-          "description": "Properties owned by this type. Node properties, including inherited ones, apply automatically and cannot be redeclared here.",
+          "description": "Properties declared only for this shape. Properties of the annotation node apply automatically and cannot be redeclared.",
           "items": { "$ref": "#/$defs/RamenAnnotationShapeProperty" },
           "default": []
         },
         "relations": {
           "type": "array",
-          "description": "Complete allowlist of incoming and outgoing relations for this type. Omitted relations are not available to data using it.",
+          "description": "All relations available to this shape. Relations not listed are not permitted.",
           "items": { "$ref": "#/$defs/RamenAnnotationShapeRelation" },
           "default": []
         },
@@ -368,7 +420,7 @@
         "ext": {
           "type": "object",
           "additionalProperties": true,
-          "description": "Opaque tool metadata, preserved without interpretation."
+          "description": "Tool metadata for this annotation shape. It has no model semantics."
         }
       }
     },
@@ -383,22 +435,22 @@
         "$id": { "type": "string", "format": "uri" },
         "id": {
           "$ref": "#/$defs/Id",
-          "$comment": "Stable model identifier used for imports and versioning (independent of JSON Schema $id)."
+          "description": "Stable model identifier used by imports, independent of the JSON Schema $id."
         },
-        "version": { "$ref": "#/$defs/Version" },
+        "version": { "$ref": "#/$defs/Version", "description": "Semantic version of this model." },
         "kind": { "const": "Model" },
-        "name": { "type": "string", "minLength": 1, "$comment": "Human-readable name of the model." },
+        "name": { "type": "string", "minLength": 1, "description": "Display name of the model." },
         "imports": {
           "type": "array",
           "items": { "$ref": "#/$defs/Import" },
           "default": [],
-          "$comment": "Imported models whose elements may be referenced via qualified ids."
+          "description": "Models this model builds on. Their elements are referenced by qualified IDs."
         },
         "ext": {
           "type": "object",
           "additionalProperties": true,
           "default": {},
-          "description": "Opaque tool metadata. It does not change RMF model semantics and consumers may ignore it.",
+          "description": "Tool metadata. It has no model semantics; tools may ignore entries they do not know.",
           "properties": { "ramen": false }
         },
         "description": { "$ref": "#/$defs/Description" }
@@ -408,7 +460,7 @@
       "type": "object",
       "required": ["kind", "id", "name", "superTypes", "attributes", "modelId"],
       "additionalProperties": false,
-      "$comment": "Node type (class) declaration.",
+      "description": "A node type: a kind of recorded object with its properties.",
       "properties": {
         "kind": { "const": "Node" },
         "id": { "$ref": "#/$defs/Id" },
@@ -416,32 +468,42 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 40,
-          "$comment": "Core validates Unicode identifier syntax separately and normalises edited names to NFC."
+          "description": "Name of the node type. Core checks the identifier syntax separately and stores names in Unicode NFC."
         },
         "superTypes": {
-          "description": "The node refined by this declaration. Models with imports must declare exactly one base node; only models without imports may declare nodes without a base. Existing imported nodes can be reused without a local declaration. The model validator checks this contextual rule.",
+          "description": "The node this node refines. In a model with imports, every node refines exactly one node; only a model without imports may declare nodes without one.",
           "type": "array",
           "items": { "$ref": "#/$defs/Ref" },
           "default": [],
           "maxItems": 1
         },
-        "attributes": { "type": "array", "items": { "$ref": "#/$defs/Attribute" }, "default": [] },
-        "constraints": { "type": "array", "items": { "$ref": "#/$defs/Constraint" }, "default": [] },
+        "attributes": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/Attribute" },
+          "default": [],
+          "description": "Properties declared on this node. Inherited properties are not repeated."
+        },
+        "constraints": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/Constraint" },
+          "default": [],
+          "description": "Rules applied to each record of this node."
+        },
         "ext": {
           "type": "object",
           "additionalProperties": true,
-          "description": "Opaque tool metadata for this node; it has no RMF model semantics.",
+          "description": "Tool metadata for this node. It has no model semantics.",
           "default": {}
         },
         "description": { "$ref": "#/$defs/Description" },
-        "modelId": { "$ref": "#/$defs/Id", "description": "Model that declares this element. Nested elements share this owner." }
+        "modelId": { "$ref": "#/$defs/Id", "description": "Model that declares this element. Nested elements share it." }
       }
     },
     "OwnedDataType": {
       "type": "object",
       "required": ["kind", "id", "name", "baseType", "modelId"],
       "additionalProperties": false,
-      "$comment": "User-defined datatype with a JSON-compatible representation; scalar literals make the value domain an enumeration.",
+      "description": "A data type built on a JSON value type. Literals limit it to a list of permitted values.",
       "properties": {
         "kind": { "const": "DataType" },
         "id": { "$ref": "#/$defs/Id" },
@@ -449,80 +511,90 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 40,
-          "$comment": "Core validates Unicode identifier syntax separately and normalises edited names to NFC."
+          "description": "Name of the data type. Core checks the identifier syntax separately and stores names in Unicode NFC."
         },
-        "baseType": {
-          "$ref": "#/$defs/BuiltinType",
-          "$comment": "Value representation validated before datatype literals and constraints."
-        },
+        "baseType": { "$ref": "#/$defs/BuiltinType", "description": "JSON value type, checked before literals and constraints." },
         "literals": {
-          "description": "A non-empty enumeration. String literals use literal exactly as written, or name when literal is absent. Numeric literals require value. Boolean enumerations are not supported; use the Boolean primitive instead.",
+          "description": "Permitted values. String literals store literal, or name if literal is absent; Integer and Float literals store value. Boolean types cannot have literals.",
           "type": "array",
           "items": { "$ref": "#/$defs/Literal" },
           "minItems": 1
         },
-        "constraints": { "type": "array", "items": { "$ref": "#/$defs/Constraint" }, "default": [] },
+        "constraints": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/Constraint" },
+          "default": [],
+          "description": "Rules applied to every value of this type."
+        },
         "ext": {
           "type": "object",
           "additionalProperties": true,
-          "description": "Opaque tool metadata for this data type; it has no RMF model semantics.",
+          "description": "Tool metadata for this data type. It has no model semantics.",
           "default": {}
         },
         "description": { "$ref": "#/$defs/Description" },
-        "modelId": { "$ref": "#/$defs/Id", "description": "Model that declares this element. Nested elements share this owner." }
+        "modelId": { "$ref": "#/$defs/Id", "description": "Model that declares this element. Nested elements share it." }
       }
     },
     "OwnedRelation": {
       "type": "object",
       "required": ["kind", "id", "superTypes", "name", "from", "to", "modelId"],
       "additionalProperties": false,
-      "$comment": "Relation type connecting node types.",
+      "description": "A relation type connecting a source node type to a target node type.",
       "properties": {
         "kind": { "const": "Relation" },
         "id": { "$ref": "#/$defs/Id" },
-        "superTypes": { "type": "array", "items": { "$ref": "#/$defs/Ref" }, "default": [], "maxItems": 1 },
-        "name": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]*$" },
-        "from": { "$ref": "#/$defs/RelationEnd" },
-        "to": { "$ref": "#/$defs/RelationEnd" },
-        "constraints": { "type": "array", "items": { "$ref": "#/$defs/Constraint" }, "default": [] },
+        "superTypes": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/Ref" },
+          "default": [],
+          "maxItems": 1,
+          "description": "The relation this relation refines."
+        },
+        "name": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]*$", "description": "Name in upper snake case, such as PART_OF." },
+        "from": { "$ref": "#/$defs/RelationEnd", "description": "Source end." },
+        "to": { "$ref": "#/$defs/RelationEnd", "description": "Target end." },
+        "constraints": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/Constraint" },
+          "default": [],
+          "description": "Rules applied to each recorded connection of this type."
+        },
         "ext": {
           "type": "object",
           "additionalProperties": true,
-          "description": "Opaque tool metadata for this relation; it has no RMF model semantics.",
+          "description": "Tool metadata for this relation. It has no model semantics.",
           "default": {}
         },
         "description": { "$ref": "#/$defs/Description" },
-        "modelId": { "$ref": "#/$defs/Id", "description": "Model that declares this element. Nested elements share this owner." }
+        "modelId": { "$ref": "#/$defs/Id", "description": "Model that declares this element. Nested elements share it." }
       }
     },
     "OwnedAnnotationShape": {
       "type": "object",
-      "description": "One closed type value scoped to an Annotation node and inherited by refinements of that node.",
+      "description": "One kind of annotation, selected by the annotation's type value. Declared on an annotation node and inherited by its refinements.",
       "required": ["id", "annotationId", "type", "properties", "relations", "modelId"],
       "additionalProperties": false,
       "properties": {
-        "id": {
-          "$ref": "#/$defs/RamenId",
-          "description": "Stable identifier of this type declaration, separate from its serialised type value."
-        },
+        "id": { "$ref": "#/$defs/RamenId", "description": "Stable identifier of the shape, separate from its type value." },
         "annotationId": {
           "$ref": "#/$defs/RamenRef",
-          "description": "Annotation node on which this type is declared. It may be the imported RAMEN Annotation node."
+          "description": "Annotation node the shape belongs to, such as the RAMEN Annotation node."
         },
         "type": {
           "type": "string",
           "minLength": 1,
-          "description": "Required value of the Annotation.type property in data using this declaration."
+          "description": "Value of the annotation's type property that selects this shape."
         },
         "properties": {
           "type": "array",
-          "description": "Properties owned by this type. Node properties, including inherited ones, apply automatically and cannot be redeclared here.",
+          "description": "Properties declared only for this shape. Properties of the annotation node apply automatically and cannot be redeclared.",
           "items": { "$ref": "#/$defs/RamenAnnotationShapeProperty" },
           "default": []
         },
         "relations": {
           "type": "array",
-          "description": "Complete allowlist of incoming and outgoing relations for this type. Omitted relations are not available to data using it.",
+          "description": "All relations available to this shape. Relations not listed are not permitted.",
           "items": { "$ref": "#/$defs/RamenAnnotationShapeRelation" },
           "default": []
         },
@@ -530,9 +602,9 @@
         "ext": {
           "type": "object",
           "additionalProperties": true,
-          "description": "Opaque tool metadata, preserved without interpretation."
+          "description": "Tool metadata for this annotation shape. It has no model semantics."
         },
-        "modelId": { "$ref": "#/$defs/Id", "description": "Model that declares this element. Nested elements share this owner." }
+        "modelId": { "$ref": "#/$defs/Id", "description": "Model that declares this element. Nested elements share it." }
       }
     }
   }

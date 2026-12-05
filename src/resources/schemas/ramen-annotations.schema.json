@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://ramen-schema.org/ramen/1.0.0/annotations.schema.json",
-  "title": "RAMEN Annotation Definitions",
-  "description": "Project-defined annotation shapes with their own properties and permitted modelled relations.",
+  "title": "RAMEN annotation shapes",
+  "description": "Annotation shapes of a project: the properties and relations of each kind of annotation.",
   "type": "object",
   "additionalProperties": false,
   "properties": {
@@ -11,17 +11,20 @@
       "items": {
         "$ref": "#/$defs/AnnotationShape"
       },
-      "default": []
+      "default": [],
+      "description": "Annotation shapes declared in this model."
     }
   },
   "$defs": {
     "Id": {
       "type": "string",
-      "pattern": "^[A-Za-z0-9_-]{16,}$"
+      "pattern": "^[A-Za-z0-9_-]{16,}$",
+      "description": "Stable identifier of at least 16 characters."
     },
     "Ref": {
       "type": "string",
-      "pattern": "^(?:[A-Za-z0-9_-]{16,}|[A-Za-z0-9_-]{16,}:[A-Za-z0-9_-]{16,})$"
+      "pattern": "^(?:[A-Za-z0-9_-]{16,}|[A-Za-z0-9_-]{16,}:[A-Za-z0-9_-]{16,})$",
+      "description": "Reference to a local or imported element."
     },
     "Bounds": {
       "type": "object",
@@ -34,17 +37,19 @@
         },
         "upperBound": {
           "type": "integer",
-          "minimum": -1
+          "minimum": -1,
+          "description": "Maximum number; -1 sets no maximum."
         }
-      }
+      },
+      "description": "Minimum and maximum number of connections."
     },
     "AnnotationShapeProperty": {
-      "description": "A property declared only for this annotation shape. Shared node properties apply automatically.",
+      "description": "A property declared only for this shape. Properties of the annotation node apply automatically.",
       "$ref": "https://ramen-schema.org/model/1.0.0/schema.json#/$defs/Attribute"
     },
     "AnnotationShapeRelation": {
       "type": "object",
-      "description": "Selects one or more modelled relations for this annotation shape. Their matches share one cardinality interval.",
+      "description": "Relations permitted for this shape, counted together against one set of bounds.",
       "required": ["relationIds", "direction", "bounds"],
       "additionalProperties": false,
       "properties": {
@@ -55,40 +60,40 @@
           "items": {
             "$ref": "#/$defs/Ref"
           },
-          "description": "References to modelled relations counted together. Their endpoint types determine which nodes can be connected."
+          "description": "Relations counted together. Their end node types determine what can be connected."
         },
         "direction": {
           "enum": ["outgoing", "incoming"],
-          "description": "Direction viewed from the Annotation node. An incoming HAS_ANNOTATION relation determines a permitted carrier such as Text or Image."
+          "description": "Direction seen from the annotation. An incoming HAS_ANNOTATION determines what the annotation is attached to, such as a Text."
         },
         "bounds": {
           "$ref": "#/$defs/Bounds",
-          "description": "Total number of matching relations allowed for one annotation; it must not widen the modelled cardinality."
+          "description": "Total number of matching connections per annotation. It must not widen the bounds of the relations."
         }
       }
     },
     "AnnotationShape": {
       "type": "object",
-      "description": "One closed type value scoped to an Annotation node and inherited by refinements of that node.",
+      "description": "One kind of annotation, selected by the annotation's type value. Declared on an annotation node and inherited by its refinements.",
       "required": ["id", "annotationId", "type", "properties", "relations"],
       "additionalProperties": false,
       "properties": {
         "id": {
           "$ref": "#/$defs/Id",
-          "description": "Stable identifier of this type declaration, separate from its serialised type value."
+          "description": "Stable identifier of the shape, separate from its type value."
         },
         "annotationId": {
           "$ref": "#/$defs/Ref",
-          "description": "Annotation node on which this type is declared. It may be the imported RAMEN Annotation node."
+          "description": "Annotation node the shape belongs to, such as the RAMEN Annotation node."
         },
         "type": {
           "type": "string",
           "minLength": 1,
-          "description": "Required value of the Annotation.type property in data using this declaration."
+          "description": "Value of the annotation's type property that selects this shape."
         },
         "properties": {
           "type": "array",
-          "description": "Properties owned by this type. Node properties, including inherited ones, apply automatically and cannot be redeclared here.",
+          "description": "Properties declared only for this shape. Properties of the annotation node apply automatically and cannot be redeclared.",
           "items": {
             "$ref": "#/$defs/AnnotationShapeProperty"
           },
@@ -96,7 +101,7 @@
         },
         "relations": {
           "type": "array",
-          "description": "Complete allowlist of incoming and outgoing relations for this type. Omitted relations are not available to data using it.",
+          "description": "All relations available to this shape. Relations not listed are not permitted.",
           "items": {
             "$ref": "#/$defs/AnnotationShapeRelation"
           },
@@ -108,7 +113,7 @@
         "ext": {
           "type": "object",
           "additionalProperties": true,
-          "description": "Opaque tool metadata, preserved without interpretation."
+          "description": "Tool metadata for this annotation shape. It has no model semantics."
         }
       }
     }

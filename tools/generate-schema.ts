@@ -82,7 +82,7 @@ function owned(definition: Schema | undefined): Schema {
     required: [...definition.required, 'modelId'],
     properties: {
       ...definition.properties,
-      modelId: { $ref: '#/$defs/Id', description: 'Model that declares this element. Nested elements share this owner.' },
+      modelId: { $ref: '#/$defs/Id', description: 'Model that declares this element. Nested elements share it.' },
     },
   };
 }
@@ -103,28 +103,29 @@ function header(source: ModelSchema, ramen: boolean): Schema {
 function graphProperties(fileUri: string, ramen: boolean): Readonly<Record<string, Schema>> {
   const properties: Record<string, Schema> = {
     $schema: { const: fileUri },
-    id: {
-      $ref: '#/$defs/Id',
-      description: 'Identity of the exported project, matching one model header. Its context preserves relation restrictions.',
-    },
+    id: { $ref: '#/$defs/Id', description: 'Identifier of the exported project model. It matches one entry in models.' },
     project: {
       type: 'object',
       additionalProperties: false,
       required: ['name', 'description'],
       properties: { name: { type: 'string', minLength: 1 }, description: { type: 'string' } },
-      description: 'Project name and description, independent of individual model level names.',
+      description: 'Name and description of the project, independent of the model level names.',
     },
     models: {
       type: 'array',
       minItems: 1,
       items: { $ref: '#/$defs/Header' },
-      description: 'Original metadata and imports only; declarations live in the shared arrays.',
+      description: 'Metadata and imports of each model level. Declarations are in the shared arrays.',
     },
-    classifiers: { type: 'array', items: { oneOf: [{ $ref: '#/$defs/OwnedNode' }, { $ref: '#/$defs/OwnedDataType' }] } },
+    classifiers: {
+      type: 'array',
+      items: { oneOf: [{ $ref: '#/$defs/OwnedNode' }, { $ref: '#/$defs/OwnedDataType' }] },
+      description: 'Node types and data types of all model levels, each with its declaring model.',
+    },
     relations: {
       type: 'array',
       items: { $ref: '#/$defs/OwnedRelation' },
-      description: 'All original relation declarations. Presence does not automatically permit use at every model level.',
+      description: 'Relation types of all model levels. A declaration does not permit its use on every level.',
     },
   };
 
@@ -133,7 +134,7 @@ function graphProperties(fileUri: string, ramen: boolean): Readonly<Record<strin
       type: 'array',
       items: { $ref: '#/$defs/OwnedAnnotationShape' },
       description:
-        'Each annotation shape is declared once. It can belong to a project while referring to the unchanged RAMEN Annotation node.',
+        'Annotation shapes of all model levels, each declared once. A project shape can use the unchanged RAMEN Annotation node.',
     };
   }
 
@@ -150,9 +151,9 @@ function graphSchema(input: FileInput): Schema {
   return {
     $schema: 'https://json-schema.org/draft/2020-12/schema',
     $id: input.uri,
-    title: input.ramen ? 'RAMEN shared model graph' : 'RMF shared model graph',
+    title: input.ramen ? 'RAMEN model file' : 'RMF model file',
     description:
-      'One graph retaining inheritance and original declarations. Model headers and declaration ownership allow lossless splitting. References resolve relative to the declaring model; inherited features are computed by the library, not copied into this file.',
+      'All model levels of a project in one file. Each declaration appears once with its declaring model, so the file can be split back into models. References resolve relative to the declaring model; inherited properties are not copied.',
     type: 'object',
     additionalProperties: false,
     required: ['$schema', 'id', 'models', 'classifiers', 'relations', ...(input.ramen ? ['annotations'] : [])],

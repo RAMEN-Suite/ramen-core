@@ -5,7 +5,7 @@
   "version": "1.0.0",
   "kind": "Model",
   "name": "RAMEN",
-  "description": "Base model for digital editions, defining collections, content, entities and annotations and the relations between them.",
+  "description": "Base model for graph-based scholarly projects such as digital editions, defining collections, content, entities and annotations and the relations between them.",
   "imports": [],
   "classifiers": [
     {

@@ -374,7 +374,7 @@
         "isReadOnly": {
           "type": "boolean",
           "default": false,
-          "description": "Tells data-entry tools that a value may be set on creation but should not be changed afterward. This rule concerns edits over time, not one data snapshot."
+          "description": "Marks a value that tools assign by generating or computing it, such as an identifier or a timestamp, rather than one people enter. Data-entry tools display the value but do not offer it for editing. Validation checks it like any other value."
         },
         "isOrdered": {
           "type": "boolean",

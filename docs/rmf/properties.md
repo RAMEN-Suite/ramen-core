@@ -53,16 +53,16 @@ model.createAttribute(document, {
 
 Each flag describes a different rule:
 
-| Field        | Default | Effect                                                                                                                     | Example                                        |
-| ------------ | ------- | -------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
-| `isKey`      | `false` | One `1..1` property identifies records across a node and its subtypes. A refinement cannot add another key.                | Document uses `reference` as its key.          |
-| `isUnique`   | `true`  | Prevents repeated values in one record's multi-valued property.                                                            | With `false`, `['draft', 'draft']` is allowed. |
-| `isOrdered`  | `true`  | Array position carries meaning, although validation does not impose an order.                                              | `['draft', 'published']` keeps this sequence.  |
-| `isReadOnly` | `false` | Tells a tool to prevent changes to a recorded value after creation because validating one record cannot check its history. | A tool locks `reference` after creation.       |
+| Field        | Default | Effect                                                                                                                                               | Example                                            |
+| ------------ | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| `isKey`      | `false` | One `1..1` property identifies records across a node and its subtypes. A refinement cannot add another key.                                          | Document uses `reference` as its key.              |
+| `isUnique`   | `true`  | Prevents repeated values in one record's multi-valued property.                                                                                      | With `false`, `['draft', 'draft']` is allowed.     |
+| `isOrdered`  | `true`  | Array position carries meaning, although validation does not impose an order.                                                                        | `['draft', 'published']` keeps this sequence.      |
+| `isReadOnly` | `false` | Marks a value that tools generate or compute, such as an ID or a timestamp, rather than one people enter. Validation checks it like any other value. | A tool records `created` when it saves a document. |
 
 Object keys compare their JSON content, regardless of object member order. Array order within an Object value remains significant.
 
-For example, make `reference` a stable key and allow repeated tags whose order does not matter:
+For example, make `reference` a stable key, let tools record when a document was created, and allow repeated tags whose order does not matter:
 
 ```ts
 model.createAttribute(document, {
@@ -70,6 +70,11 @@ model.createAttribute(document, {
   typeId: DataTypes.String,
   bounds: { lowerBound: 1, upperBound: 1 },
   isKey: true,
+});
+model.createAttribute(document, {
+  name: 'created',
+  typeId: DataTypes.String,
+  bounds: { lowerBound: 1, upperBound: 1 },
   isReadOnly: true,
 });
 model.createAttribute(document, {

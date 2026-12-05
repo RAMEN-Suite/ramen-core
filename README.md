@@ -8,7 +8,7 @@
 
 RAMEN Core is a TypeScript library for tools that create, refine, validate and exchange data models. Define which objects, properties and relationships your application supports, then check recorded data against those definitions.
 
-It provides a generic modelling API based on the **RAMEN Model Format (RMF)** and a **RAMEN** API for digital scholarly editions. Use `@ramen-suite/core` in Node.js or browser bundles without a UI framework dependency.
+It provides a generic modelling API based on the **RAMEN Model Format (RMF)** and a **RAMEN** API for graph-based scholarly projects such as digital editions. Use `@ramen-suite/core` in Node.js or browser bundles without a UI framework dependency.
 
 ## What you can build
 
@@ -23,7 +23,7 @@ Core handles model definitions, validation, suggestions and model comparison. Yo
 
 **RMF** defines the generic model structure: nodes, data types, properties, relationships, constraints and imports. Use it to create a modelling language for your own domain.
 
-**RAMEN** (Reusable Abstraction Model for Editorial Needs) builds on RMF for digital scholarly editions. Its shared Collection, Content, Entity and Annotation types describe editorial structures, source content, scholarly entities and annotations. Project models refine those types and declare the relationships and annotation shapes they need.
+**RAMEN** (Reusable Abstraction Model for Editorial Needs) builds on RMF for graph-based scholarly projects such as digital editions. Its shared Collection, Content, Entity and Annotation types describe editorial structures, source content, scholarly entities and annotations. Project models refine those types and declare the relationships and annotation shapes they need.
 
 See [RAMEN Schema](https://ramen-schema.org/) for the conceptual background and specification project, starting with [What is RAMEN?](https://ramen-schema.org/concepts). The [Core guides](https://ramen-suite.github.io/ramen-core/) explain how to use the library APIs.
 

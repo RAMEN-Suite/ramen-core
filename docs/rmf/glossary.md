@@ -41,8 +41,9 @@ Use these names when reading the guides or extending the code. A **definition** 
 | **RelationRemovalPreview** | Relations that `removeRelation(id, { cascade: true })` would delete. {@link model.Modeller.previewRelationRemoval previewRelationRemoval()} changes nothing.                              |
 | **Snapshot**               | A detached copy of the whole editable workspace at one point in time. The copy can itself be edited.                                                                                      |
 | **EvolutionReport**        | A before/after comparison of workspace definitions and validation findings. It does not migrate recorded data.                                                                            |
+| **Classification**         | How much each model level changed between two states: `breaking`, `additive`, `editorial` or `unchanged`. Tools can use it to suggest a version.                                          |
 | **Model file**             | One JSON exchange form: model metadata plus declarations tagged with their owning model ID. Import restores the levels.                                                                   |
 
 ## Method names
 
-`get*` reads an existing definition or resolved view. `suggest*` lists permitted choices. `preview*` shows the impact of an edit without performing it. `validate*` checks rules. `create*`, `update*` and `remove*` edit definitions. `snapshot()` copies the workspace, and `compareTo()` describes differences between two states. `export()` and `import()` exchange model files.
+`get*` reads an existing definition or resolved view. `suggest*` lists permitted choices. `preview*` shows the impact of an edit without performing it. `validate*` checks rules. `create*`, `update*` and `remove*` edit definitions. `snapshot()` copies the workspace, and `compareTo()` describes differences between two states. `classify()` rates those differences per level. `export()` and `import()` exchange model files.

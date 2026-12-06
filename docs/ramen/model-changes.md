@@ -50,3 +50,5 @@ console.log(typeChange?.action); // 'added'
 ```
 
 `changes` contains the RMF property change. `annotationChanges` contains the RAMEN type declaration, with its owning `modelId` and its `before` or `after` definition. The report also carries `beforeDiagnostics` and `afterDiagnostics` from validation. It describes model differences; it does not migrate recorded data.
+
+{@link ramen.RamenEvolution.classify | RamenEvolution.classify()} works like the [generic classification](../rmf/model-changes.md#classify-the-changes) and also covers annotation shapes. You find them in `annotationChanges` of each level. A new shape is additive. A removed shape, a new type name or a new required property is breaking. `possibleAnnotationShapeRenames` lists a removed and an added shape when both have the same type on the same node.

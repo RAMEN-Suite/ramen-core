@@ -1,7 +1,21 @@
-import type { Classifier, DataType, Id, Model } from '../Types.js';
+import type { Attribute, Classifier, DataType, Id, Literal, Model, Node, Relation } from '../Types.js';
 import type { Diagnostic } from '../validation/Diagnostics.js';
 import { ModelValidator } from '../validation/ModelValidator.js';
 import { jsonValueKey } from '../JsonValue.js';
+import {
+  ATTRIBUTE_RULES,
+  DATA_TYPE_RULES,
+  LITERAL_RULES,
+  MODEL_RULES,
+  NODE_RULES,
+  RELATION_RULES,
+  addedAttributeReason,
+  compareFields,
+  strongest,
+  type DataTypeDetails,
+  type ModelDetails,
+  type NodeDetails,
+} from './Classification.js';
 
 /** Model elements tracked across two versions by their stable identifiers. */
 export type EvolutionElement = 'model' | 'node' | 'dataType' | 'attribute' | 'literal' | 'relation';
@@ -26,12 +40,70 @@ export interface EvolutionReport {
   readonly changes: readonly EvolutionChange[];
 }
 
-interface ElementRecord {
+/**
+ * How much a change matters: `breaking` means existing data or tools may no longer fit, `additive` adds or allows
+ * more, `editorial` changes only wording. Core does not turn categories into version numbers.
+ */
+export type ChangeCategory = 'breaking' | 'additive' | 'editorial' | 'unchanged';
+
+/** A changed field and its category; `element` stands for a whole added or removed element. */
+export interface ChangeReason {
+  readonly field: string;
+  readonly category: ChangeCategory;
+}
+
+/** One change with its category and the changed fields that decided it. */
+export interface ClassifiedChange<T = EvolutionChange> {
+  readonly change: T;
+  readonly category: ChangeCategory;
+  readonly reasons: readonly ChangeReason[];
+}
+
+/** The category of one model level, counting only the changes declared in that level. */
+export interface LevelClassification {
+  readonly modelId: Id;
+  readonly category: ChangeCategory;
+  readonly changes: readonly ClassifiedChange[];
+}
+
+/**
+ * A removed and an added element with the same name, kind and owner. IDs cannot show whether the element was
+ * replaced or recreated with its old meaning, so a person decides; the hint does not change any category.
+ */
+export interface PossibleRename {
   readonly element: EvolutionElement;
+  readonly modelId: Id;
+  readonly ownerId?: Id;
+  readonly name: string;
+  readonly removedId: Id;
+  readonly addedId: Id;
+}
+
+/** Categories per level and possible renames between two states. */
+export interface EvolutionClassification {
+  readonly levels: readonly LevelClassification[];
+  readonly possibleRenames: readonly PossibleRename[];
+}
+
+interface RecordBase<E extends EvolutionElement, T> {
+  readonly element: E;
   readonly modelId: Id;
   readonly elementId: Id;
   readonly ownerId?: Id;
-  readonly value: unknown;
+  readonly value: T;
+}
+
+type ElementRecord =
+  | RecordBase<'model', ModelDetails>
+  | RecordBase<'node', NodeDetails>
+  | RecordBase<'dataType', DataTypeDetails>
+  | RecordBase<'attribute', Attribute>
+  | RecordBase<'literal', Literal>
+  | RecordBase<'relation', Relation>;
+
+interface RecordPair {
+  readonly before?: ElementRecord;
+  readonly after?: ElementRecord;
 }
 
 /** Compares full workspace states without mutating them or guessing migration rules. */
@@ -117,90 +189,208 @@ export class ModelEvolution {
 
   /** Reports element changes only; callers choose whether and how to validate the two states. */
   public static compareChanges(beforeModels: readonly Model[], afterModels: readonly Model[]): readonly EvolutionChange[] {
+    return this.pairs(this.index(beforeModels), this.index(afterModels)).map((pair: RecordPair): EvolutionChange =>
+      this.change(pair),
+    );
+  }
+
+  /** Gives every level in either state a category; neither state is validated. */
+  public static classify(beforeModels: readonly Model[], afterModels: readonly Model[]): EvolutionClassification {
     const before: ReadonlyMap<string, ElementRecord> = this.index(beforeModels);
     const after: ReadonlyMap<string, ElementRecord> = this.index(afterModels);
+    const pairs: readonly RecordPair[] = this.pairs(before, after);
+    const modelIds: readonly Id[] = [...new Set<Id>([...afterModels, ...beforeModels].map((model: Model): Id => model.id))];
+
+    return {
+      levels: modelIds.map((modelId: Id): LevelClassification => {
+        const changes: readonly ClassifiedChange[] = pairs
+          .filter((pair: RecordPair): boolean => (pair.after ?? pair.before)?.modelId === modelId)
+          .map((pair: RecordPair): ClassifiedChange => this.classifyPair(pair, before));
+        return {
+          modelId,
+          category: strongest(changes.map((change: ClassifiedChange): ChangeCategory => change.category)),
+          changes,
+        };
+      }),
+      possibleRenames: this.possibleRenames(pairs),
+    };
+  }
+
+  private static pairs(
+    before: ReadonlyMap<string, ElementRecord>,
+    after: ReadonlyMap<string, ElementRecord>,
+  ): readonly RecordPair[] {
     const keys: readonly string[] = [...new Set<string>([...before.keys(), ...after.keys()])].sort();
-    const changes: EvolutionChange[] = [];
+    const pairs: RecordPair[] = [];
 
     for (const key of keys) {
       const oldRecord: ElementRecord | undefined = before.get(key);
       const newRecord: ElementRecord | undefined = after.get(key);
-
       const unchanged: boolean =
         oldRecord !== undefined &&
         newRecord !== undefined &&
         oldRecord.ownerId === newRecord.ownerId &&
         this.sameJson(oldRecord.value, newRecord.value);
-      if (unchanged) continue;
-      const record: ElementRecord | undefined = newRecord ?? oldRecord;
-
-      if (!record) continue;
-      let action: EvolutionChange['action'] = 'changed';
-      if (!oldRecord) action = 'added';
-      else if (!newRecord) action = 'removed';
-
-      changes.push({
-        action,
-        element: record.element,
-        modelId: record.modelId,
-        elementId: record.elementId,
-        ownerId: record.ownerId,
-        before: oldRecord ? structuredClone(oldRecord.value) : undefined,
-        after: newRecord ? structuredClone(newRecord.value) : undefined,
-      });
+      if (!unchanged) pairs.push({ before: oldRecord, after: newRecord });
     }
 
-    return changes;
+    return pairs;
+  }
+
+  private static change(pair: RecordPair): EvolutionChange {
+    const { before, after } = pair;
+    const record: ElementRecord | undefined = after ?? before;
+    if (!record) throw new Error('A change needs a before or after state.');
+
+    let action: EvolutionChange['action'] = 'changed';
+    if (!before) action = 'added';
+    else if (!after) action = 'removed';
+
+    return {
+      action,
+      element: record.element,
+      modelId: record.modelId,
+      elementId: record.elementId,
+      ownerId: record.ownerId,
+      before: before ? structuredClone(before.value) : undefined,
+      after: after ? structuredClone(after.value) : undefined,
+    };
+  }
+
+  private static classifyPair(pair: RecordPair, beforeIndex: ReadonlyMap<string, ElementRecord>): ClassifiedChange {
+    const { before, after } = pair;
+    let reasons: readonly ChangeReason[] = [{ field: 'element', category: 'breaking' }];
+    if (before && after) reasons = this.changedReasons(before, after);
+    else if (after) reasons = [this.addedReason(after, beforeIndex)];
+
+    const category: ChangeCategory = strongest(reasons.map((reason: ChangeReason): ChangeCategory => reason.category));
+    return { change: this.change(pair), category, reasons };
+  }
+
+  private static changedReasons(before: ElementRecord, after: ElementRecord): readonly ChangeReason[] {
+    // Moving a member to another owner changes where recorded data finds it.
+    const owner: readonly ChangeReason[] = before.ownerId === after.ownerId ? [] : [{ field: 'owner', category: 'breaking' }];
+    return [...owner, ...this.fieldReasons(before, after)];
+  }
+
+  private static fieldReasons(before: ElementRecord, after: ElementRecord): readonly ChangeReason[] {
+    if (before.element === 'model' && after.element === 'model') return compareFields(before.value, after.value, MODEL_RULES);
+    if (before.element === 'node' && after.element === 'node') return compareFields(before.value, after.value, NODE_RULES);
+    if (before.element === 'dataType' && after.element === 'dataType') {
+      return compareFields(before.value, after.value, DATA_TYPE_RULES);
+    }
+    return this.memberFieldReasons(before, after);
+  }
+
+  private static memberFieldReasons(before: ElementRecord, after: ElementRecord): readonly ChangeReason[] {
+    if (before.element === 'attribute' && after.element === 'attribute') {
+      return compareFields(before.value, after.value, ATTRIBUTE_RULES);
+    }
+    if (before.element === 'literal' && after.element === 'literal')
+      return compareFields(before.value, after.value, LITERAL_RULES);
+    if (before.element === 'relation' && after.element === 'relation') {
+      return compareFields(before.value, after.value, RELATION_RULES);
+    }
+    return [{ field: 'element', category: 'breaking' }];
+  }
+
+  private static addedReason(record: ElementRecord, before: ReadonlyMap<string, ElementRecord>): ChangeReason {
+    const ownerExisted: (element: EvolutionElement) => boolean = (element: EvolutionElement): boolean =>
+      before.has(`${record.modelId}:${element}:${record.ownerId}`);
+
+    if (record.element === 'attribute' && ownerExisted('node')) return addedAttributeReason(record.value);
+    if (record.element === 'literal' && ownerExisted('dataType') && !this.hasLiterals(before, record)) {
+      // Literals turn an open value domain into an enumeration.
+      return { field: 'element', category: 'breaking' };
+    }
+    if (record.element === 'relation') {
+      // A required end obliges existing objects of the opposite end to have the new connection.
+      if (record.value.from.bounds.lowerBound > 0) return { field: 'from', category: 'breaking' };
+      if (record.value.to.bounds.lowerBound > 0) return { field: 'to', category: 'breaking' };
+    }
+    return { field: 'element', category: 'additive' };
+  }
+
+  private static hasLiterals(index: ReadonlyMap<string, ElementRecord>, literal: ElementRecord): boolean {
+    return [...index.values()].some(
+      (record: ElementRecord): boolean =>
+        record.element === 'literal' && record.modelId === literal.modelId && record.ownerId === literal.ownerId,
+    );
+  }
+
+  private static possibleRenames(pairs: readonly RecordPair[]): readonly PossibleRename[] {
+    const removed: readonly ElementRecord[] = pairs.flatMap((pair: RecordPair): ElementRecord[] =>
+      pair.before && !pair.after ? [pair.before] : [],
+    );
+    const added: readonly ElementRecord[] = pairs.flatMap((pair: RecordPair): ElementRecord[] =>
+      pair.after && !pair.before ? [pair.after] : [],
+    );
+
+    return removed.flatMap((old: ElementRecord): PossibleRename[] =>
+      added
+        .filter(
+          (record: ElementRecord): boolean =>
+            record.element === old.element &&
+            record.modelId === old.modelId &&
+            record.ownerId === old.ownerId &&
+            record.value.name === old.value.name,
+        )
+        .map((record: ElementRecord): PossibleRename => ({
+          element: old.element,
+          modelId: old.modelId,
+          ownerId: old.ownerId,
+          name: old.value.name,
+          removedId: old.elementId,
+          addedId: record.elementId,
+        })),
+    );
   }
 
   private static index(models: readonly Model[]): ReadonlyMap<string, ElementRecord> {
     const records: Map<string, ElementRecord> = new Map<string, ElementRecord>();
 
     for (const model of models) {
-      this.add(records, 'model', model.id, model.id, this.modelDetails(model));
+      this.add(records, { element: 'model', modelId: model.id, elementId: model.id, value: this.modelDetails(model) });
       for (const classifier of model.classifiers) this.indexClassifier(records, model.id, classifier);
-      for (const relation of model.relations) this.add(records, 'relation', model.id, relation.id, relation);
+      for (const relation of model.relations) {
+        this.add(records, { element: 'relation', modelId: model.id, elementId: relation.id, value: relation });
+      }
     }
 
     return records;
   }
 
   private static indexClassifier(records: Map<string, ElementRecord>, modelId: Id, classifier: Classifier): void {
+    const ownerId: Id = classifier.id;
     if (classifier.kind === 'Node') {
-      this.add(records, 'node', modelId, classifier.id, this.nodeDetails(classifier));
+      this.add(records, { element: 'node', modelId, elementId: ownerId, value: this.nodeDetails(classifier) });
       for (const attribute of classifier.attributes) {
-        this.add(records, 'attribute', modelId, attribute.id, attribute, classifier.id);
+        this.add(records, { element: 'attribute', modelId, elementId: attribute.id, ownerId, value: attribute });
       }
       return;
     }
 
-    this.add(records, 'dataType', modelId, classifier.id, this.dataTypeDetails(classifier));
-    for (const literal of classifier.literals ?? []) this.add(records, 'literal', modelId, literal.id, literal, classifier.id);
+    this.add(records, { element: 'dataType', modelId, elementId: ownerId, value: this.dataTypeDetails(classifier) });
+    for (const literal of classifier.literals ?? []) {
+      this.add(records, { element: 'literal', modelId, elementId: literal.id, ownerId, value: literal });
+    }
   }
 
-  private static add(
-    records: Map<string, ElementRecord>,
-    element: EvolutionElement,
-    modelId: Id,
-    elementId: Id,
-    value: unknown,
-    ownerId?: Id,
-  ): void {
-    const key: string = `${modelId}:${element}:${elementId}`;
-    records.set(key, { element, modelId, elementId, ownerId, value });
+  private static add(records: Map<string, ElementRecord>, record: ElementRecord): void {
+    records.set(`${record.modelId}:${record.element}:${record.elementId}`, record);
   }
 
-  private static modelDetails(model: Model): unknown {
+  private static modelDetails(model: Model): ModelDetails {
     const { classifiers: _classifiers, relations: _relations, ...details } = model;
     return details;
   }
 
-  private static nodeDetails(node: Extract<Classifier, { kind: 'Node' }>): unknown {
+  private static nodeDetails(node: Node): NodeDetails {
     const { attributes: _attributes, ...details } = node;
     return details;
   }
 
-  private static dataTypeDetails(dataType: DataType): unknown {
+  private static dataTypeDetails(dataType: DataType): DataTypeDetails {
     const { literals: _literals, ...details } = dataType;
     return details;
   }

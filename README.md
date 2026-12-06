@@ -17,7 +17,7 @@ It provides a generic modelling API based on the **RAMEN Model Format (RMF)** an
 - Data-entry and publishing tools that validate recorded objects and links against a project model.
 - Integrations that exchange models as JSON while retaining declaration identities, dependencies and inheritance.
 
-Core handles model definitions, validation, suggestions and model comparison. Your application supplies the interface, storage and recorded data. Comparing model versions reports changes; it does not migrate records automatically.
+Core handles model definitions, validation, suggestions and model comparison. Your application supplies the interface, storage and recorded data. Comparing two model states lists the changes and rates them per level, for example to suggest a version. It does not migrate records.
 
 ## RMF and RAMEN
 

@@ -91,3 +91,38 @@ Here is a shortened view of `report`. The API supplies generated IDs and complet
   ],
 }
 ```
+
+## Classify the changes
+
+{@link model.ModelEvolution.classify | ModelEvolution.classify()} tells you how much each model level changed between two states. A tool can use this to suggest a new version when a level is exported. Pass the models of the earlier state and of the current state:
+
+```ts
+import { ModelEvolution } from '@ramen-suite/core/model';
+import type { EvolutionClassification, LevelClassification } from '@ramen-suite/core/model';
+
+const classification: EvolutionClassification = ModelEvolution.classify(before.getModels(), website.getModels());
+const filingLevel: LevelClassification | undefined = classification.levels.find(
+  (level: LevelClassification): boolean => level.modelId === filing.getModel().id,
+);
+
+console.log(filingLevel?.category); // 'breaking', because Status was removed
+```
+
+Each level gets one {@link model.ChangeCategory | category}. The strongest change decides it:
+
+| Category    | Meaning                                   | Examples                                                                                                                                   |
+| ----------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `breaking`  | Existing data or tools may no longer fit. | An element was removed. A type, cardinality or supertype changed. A rule was added. A required property was added. A property was renamed. |
+| `additive`  | Something was added; existing data fits.  | A new node, optional property, literal or level. A rule was removed.                                                                       |
+| `editorial` | Only the wording changed.                 | A node was renamed. A description or `ext` value changed.                                                                                  |
+| `unchanged` | Nothing that matters changed.             | Only the version number changed.                                                                                                           |
+
+Renaming a property is breaking because recorded data stores values under the property name. Renaming a node is editorial because data refers to nodes by ID.
+
+A level only counts its own changes. If Filing changes, Website stays `unchanged` unless Website itself changed. `reasons` on each {@link model.ClassifiedChange | ClassifiedChange} shows which fields changed. Core does not choose version numbers. That is up to the tool.
+
+If there is no earlier state, pass an empty list as the first argument. Every level then counts as `additive`.
+
+### Possible renames
+
+Every element has an ID. If someone deletes an element and creates a new one with the same name, the IDs differ. Core cannot tell whether the new element has the old meaning. `possibleRenames` lists removed and added elements with the same name, kind and owner, so that a person can decide. The hint does not change the category: the removal still counts as breaking.

@@ -8,9 +8,13 @@ group: RAMEN
 
 An annotation shape may declare properties that do not belong to the shared Annotation node. Here a separate `role` type has a required `name`. Its `RoleName` data type allows only three values.
 
-All properties on the Annotation node and its ancestors apply automatically to every annotation shape, including optional fields. A shape adds its own properties and cannot redeclare a shared name. Separate shapes may independently use the same property name with different data types or constraints. Invalid JSON Schema expressions on shape-owned properties are reported during model validation.
+Some rules apply to every shape:
 
-Annotation shapes, their own properties and constraints share the owning model's ID space. Each declaration needs a unique ID. Deleting a shape leaves shared node properties intact.
+- Every shape automatically has all properties of its Annotation node and that node's ancestors, including optional ones. A shape cannot declare one of these names again.
+- Different shapes may use the same property name with different data types or rules.
+- Shapes, their properties and their constraints need IDs that are unique in the model.
+- Model validation reports invalid JSON Schema expressions on shape properties.
+- Removing a shape does not remove properties of the Annotation node.
 
 ## Allow a role annotation
 

@@ -28,7 +28,7 @@ const json: string = JSON.stringify(file, null, 2);
 
 `website.export()` includes Website and Filing. It excludes sibling and descendant levels. A {@link model.Modeller.snapshot | snapshot()} instead retains the complete workspace for editing and comparison. Export checks the model first and throws if its definitions are invalid. Use [Validate a Model](validate-model.md) to show findings before export.
 
-Project information is separate from model-level names. Pass `{ name, description }` to `export()` to include it under `file.project`. `Modeller.import(file)` retains this information; `getProjectMetadata()` returns a detached copy, and subsequent exports, level selection and snapshots preserve it. `RamenModel` provides the same API. Supplying metadata to an export changes that file only; it does not rename model levels or modify the workspace.
+A file can also carry project information that is separate from the level names. Pass `{ name, description }` to `export()` to store it under `file.project`. `Modeller.import(file)` keeps it, and `getProjectMetadata()` returns a copy. Later exports and snapshots keep it as well. It only changes the file: level names and the workspace stay as they are. `RamenModel` works the same way.
 
 ```ts
 const projectFile: ModelFile = website.export({

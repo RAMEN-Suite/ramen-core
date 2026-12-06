@@ -99,7 +99,7 @@ A tool translates its own records into `ModelInstanceGraph` before validation. R
 
 ## Accept historical identifiers
 
-Recorded data use strict UUID validation by default. For existing projects whose RAMEN `uuid` values must remain unchanged, opt in per validation call:
+By default, every RAMEN `uuid` must be a valid UUID. Older projects may use other identifiers that must stay unchanged. For these, pass a profile to the validation call:
 
 ```ts
 import { RamenValidationProfiles } from '@ramen-suite/core/ramen';
@@ -110,6 +110,6 @@ const result: ValidationResult = media.validateInstances(data, {
 });
 ```
 
-The profile reports UUID-format errors on inherited RAMEN `uuid` properties as warnings. Values must be well-formed strings of 1–256 UTF-16 code units without whitespace, control characters or invisible format characters. Required values, key uniqueness and other constraints remain enforced, including the separate record `id` rules.
+With this profile, an invalid UUID format is a warning instead of an error. The value must still be a string of 1–256 UTF-16 code units without spaces, control characters or invisible characters. Required values, unique keys, other rules and the record `id` rules are still checked.
 
 When editing existing data, pass the same `{ profile }` to `validateAttributeValue()` or `validateAnnotationValue()`. Validate new records without the legacy profile. See [Validation profiles](../rmf/validate-data.md#use-a-validation-profile) for custom exceptions and composition.

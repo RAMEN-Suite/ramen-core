@@ -121,9 +121,11 @@ Page inherits `title`, and Section inherits `description`. Website explicitly ap
 
 ## Describe definitions
 
-Models, nodes, relations, properties, data types, literals, constraints and RAMEN annotation shapes accept optional `description` metadata. It is plain text, may contain line breaks and is limited to 2,000 Unicode code points (`DESCRIPTION_MAX_LENGTH`). Empty or whitespace-only descriptions are omitted; other text is preserved. Updates retain the description unless explicitly supplied, and an empty string clears it.
+Models, nodes, relations, properties, data types, literals, constraints and RAMEN annotation shapes can have a `description`. It is plain text and may contain line breaks. It can be at most 2,000 Unicode code points long (`DESCRIPTION_MAX_LENGTH`). Longer or invalid text is rejected, not shortened.
 
-Descriptions stay with their declaring definitions through duplication, inherited-property lookup and model import/export. They do not create captured-data fields or change validation rules; a constraint's description explains the rule, while its `message` reports a violation. Invalid or oversized descriptions are rejected without truncation. Project-level `ProjectMetadata.description` remains a separate, unchanged field.
+Empty descriptions and descriptions with only spaces are left out. An update keeps the current description unless you pass a new one. Pass an empty string to remove it.
+
+A description stays with its definition when you copy, inherit, export or import it. It does not add a field to recorded data and does not change validation. For a constraint, `description` explains the rule, while `message` is shown when the rule fails. The project description (`ProjectMetadata.description`) is a separate field.
 
 ## Export and import
 

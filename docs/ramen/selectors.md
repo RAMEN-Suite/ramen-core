@@ -32,4 +32,4 @@ Another `person` annotation might use a [Fragment Selector](https://www.w3.org/T
 
 These snippets show annotation **properties**. The recorded `HAS_ANNOTATION` link is stored separately, as in [Validate RAMEN Data](validation.md).
 
-RAMEN follows the [Web Annotation selector idea](https://www.w3.org/TR/annotation-model/#selectors) without requiring the whole Web Annotation format. `selector` is an object, not a JSON string, and RAMEN permits one selector per annotation. The [Selector data type](data-types.md) accepts a JSON object; RAMEN additionally requires a non-empty `type`. It does not validate selector-specific fields such as `start`, `end` or `value`. The consuming tool interprets and checks those fields.
+RAMEN borrows the [selector idea from Web Annotation](https://www.w3.org/TR/annotation-model/#selectors) but does not require the whole Web Annotation format. An annotation has at most one selector. It is a JSON object, not a string, and needs a non-empty `type`. RAMEN does not check other fields such as `start`, `end` or `value`. The tool that reads the selector checks them. See the [Selector data type](data-types.md).

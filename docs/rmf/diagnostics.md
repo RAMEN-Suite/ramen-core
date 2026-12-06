@@ -25,13 +25,15 @@ for (const diagnostic of checked.diagnostics) {
 }
 ```
 
-That check reports `INSTANCE_PROPERTY_REQUIRED` at `/nodes/0/properties/title`: `0` means the first entry in `data.nodes`, and `title` names its missing property. The record is `data.nodes[0]`, whose ID is `documentRecord01`. Use that ID when showing the finding in a tool. The path is positional, so it changes if records are reordered. For missing values, its final segment names where the value should be, even though that location does not yet exist.
+That check reports `INSTANCE_PROPERTY_REQUIRED` at `/nodes/0/properties/title`. `0` is the first entry in `data.nodes`, and `title` is the missing property. That record has the ID `documentRecord01`. Show the ID in your tool rather than the position, because the position changes when records are reordered. For a missing value, the path points to where the value should be, even though it does not exist yet.
 
-Paths follow [JSON Pointer](https://datatracker.ietf.org/doc/html/rfc6901) notation. `ref` identifies a related declaration or record rather than a second path.
+Paths use [JSON Pointer](https://datatracker.ietf.org/doc/html/rfc6901) notation. `ref` names a related definition or record. It is not a second path.
 
-Structural schema findings identify individual input fields under `/models/<index>`; semantic model findings use `/models/<modelId>`. Relation cardinality findings include `instanceId` because a missing link has no position in `/relations`.
+A few details:
 
-JSON Schema findings preserve property names containing `/` or `~`, escaped as `~1` and `~0`. For example, a property named `a/b` has the path `/value/a~1b`, distinct from nested properties at `/value/a/b`.
+- Schema findings point to a field under `/models/<index>`. Other model findings use `/models/<modelId>`.
+- Findings about too few or too many links include `instanceId`, because a missing link has no position in `/relations`.
+- In a path, `/` inside a property name is written as `~1` and `~` as `~0`. A property named `a/b` therefore has the path `/value/a~1b`, which differs from `/value/a/b`.
 
 An `error` sets `hasErrors` to `true`. A model result also has `valid`, which is `false` when errors prevent a usable project graph. Warnings and information may still appear in `diagnostics` without invalidating the result. See [Validate Models and Data](validation.md) for the two checks.
 

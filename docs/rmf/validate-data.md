@@ -72,9 +72,11 @@ Validation checks declared properties, data types, endpoints, selected relations
 
 ## Use a validation profile
 
-An optional {@link model.InstanceValidationProfile | InstanceValidationProfile} changes selected property-constraint errors to warnings without changing the model or recorded values. Rules match a property's stable ID, a constraint ID and the diagnostic code. The `accepts` predicate selects eligible values; only the finding's severity changes.
+Old data sometimes breaks a rule that you still want to keep for new data. A {@link model.InstanceValidationProfile | InstanceValidationProfile} lets selected findings count as warnings instead of errors. The model and the recorded values stay unchanged.
 
-For example, suppose `issuedOn` uses a string data type with a `format: date` constraint named `dateConstraint`. To retain one historical date spelling:
+Each profile rule names a property ID, a constraint ID and a diagnostic code. Its `accepts` function decides which values are allowed. Only the severity of the matching findings changes.
+
+For example, `issuedOn` uses a string data type with a `format: date` constraint called `dateConstraint`. To allow one old date spelling:
 
 ```ts
 import { VALIDATION_ERROR } from '@ramen-suite/core/model';
@@ -94,6 +96,6 @@ const profile: InstanceValidationProfile = {
 const result: ValidationResult = model.validateInstances(data, { profile });
 ```
 
-Pass the same `{ profile }` to `validateAttributeValue()` for consistent field checks. A type-only `validateValue()` check has no property context and does not accept profiles. Other validation checks, including required values and key uniqueness, remain unchanged.
+Pass the same `{ profile }` to `validateAttributeValue()` so field checks agree. `validateValue()` checks a type without a property, so it takes no profile. All other checks, such as required values and unique keys, stay as they are.
 
-Combine profiles through `{ rules: [...first.rules, ...second.rules] }`, or include custom evaluators through `{ profile, constraints: registry }`. Errors thrown by an `accepts` predicate propagate to the caller.
+To combine profiles, use `{ rules: [...first.rules, ...second.rules] }`. To add custom evaluators, pass `{ profile, constraints: registry }`. If an `accepts` function throws, the error reaches the caller.

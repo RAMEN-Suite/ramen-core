@@ -43,6 +43,6 @@ The links above are the versioned canonical `$id` values declared in the schemas
 
 ## Versions
 
-The npm package version identifies the implementation and public API. Schema `$id` values identify document formats, while the RAMEN reference model has its own identity and vocabulary version. These versions are independent; a package update does not necessarily change the file format.
+There are three separate versions. The npm package version belongs to the code and its API. The schema `$id` values name the file formats. The RAMEN reference model has its own version. A new package version does not have to change the file format.
 
 See [Contributing](../CONTRIBUTING.md#guides-and-releases) for publishing the schemas and reference model to their canonical URLs.

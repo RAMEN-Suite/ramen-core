@@ -2,6 +2,28 @@
 
 All notable changes to this project are documented here.
 
+## [0.3.1](https://github.com/RAMEN-Suite/ramen-core/compare/v0.3.0...v0.3.1) (2026-12-07)
+
+### Features
+
+* **model:** classify model changes per level and report possible renames ([8ce98c5](https://github.com/RAMEN-Suite/ramen-core/commit/8ce98c5a6fcce388d393ffe02d2c6a8a7c175e36))
+
+### Bug Fixes
+
+* **model:** report self-imports with their own diagnostic ([724a46f](https://github.com/RAMEN-Suite/ramen-core/commit/724a46fdf90961f81e594839759c9a349f601807))
+
+### Refactoring
+
+* **model:** drop an unused workspace helper and key compiled rules canonically ([7eaeeac](https://github.com/RAMEN-Suite/ramen-core/commit/7eaeeace1bc831fef60d84d5971d52f074aa899e))
+* **model:** narrow schema checks with type guards instead of casts ([196c0b1](https://github.com/RAMEN-Suite/ramen-core/commit/196c0b18da27481e239a09d67e8d485dc5c7d160))
+
+### Documentation
+
+* **model:** describe isReadOnly as a tool-assigned value ([06dd833](https://github.com/RAMEN-Suite/ramen-core/commit/06dd8339884df19a5390bd702413b706eb5c3add))
+* **model:** simplify wording across the guides ([20f708a](https://github.com/RAMEN-Suite/ramen-core/commit/20f708aab0a9512332b64ac51911acda3db6d8d9))
+* **model:** tighten schema and reference model descriptions ([74c952d](https://github.com/RAMEN-Suite/ramen-core/commit/74c952dcbfa5e7ee7a0049cec75bbc9e83f43cf5))
+* **model:** use annotation shape consistently ([eb39102](https://github.com/RAMEN-Suite/ramen-core/commit/eb39102487a0af0af7a170d7ee889e33c56b47e4))
+
 ## [0.3.0](https://github.com/RAMEN-Suite/ramen-core/compare/v0.2.0...v0.3.0) (2026-11-30)
 
 ### ⚠ BREAKING CHANGES

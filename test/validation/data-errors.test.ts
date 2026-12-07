@@ -84,3 +84,32 @@ void test('recorded relations cannot bypass the choices made by the current mode
   };
   assert.equal(next.validateInstances(allowed).hasErrors, false);
 });
+
+void test('recorded relations report duplicate IDs, unknown types and missing endpoints', (): void => {
+  const model: Modeller = Modeller.create('Files');
+  const file: Node = model.createNode('File').element;
+  const folder: Node = model.createNode('Folder').element;
+  const relation: Relation = model.createRelation({ name: 'IN', from: { node: file }, to: { node: folder } }).element;
+
+  const nodes: readonly ModelInstanceNode[] = [
+    { id: 'fileRecord000001', typeId: file.id, properties: {} },
+    { id: 'folderRecord0001', typeId: folder.id, properties: {} },
+  ];
+  const link: ModelInstanceGraph['relations'][number] = {
+    id: 'relationRecord01',
+    typeId: relation.id,
+    fromId: 'fileRecord000001',
+    toId: 'folderRecord0001',
+  };
+  const cases: readonly (readonly [ModelInstanceGraph['relations'], string, string])[] = [
+    [[link, { ...link }], 'INSTANCE_RELATION_ID_DUPLICATE', '/relations/1'],
+    [[{ ...link, typeId: 'missingRelation1' }], 'INSTANCE_RELATION_TYPE_NOT_FOUND', '/relations/0/typeId'],
+    [[{ ...link, fromId: 'missingRecord001' }], 'INSTANCE_RELATION_FROM_NOT_FOUND', '/relations/0/fromId'],
+    [[{ ...link, toId: 'missingRecord001' }], 'INSTANCE_RELATION_TO_NOT_FOUND', '/relations/0/toId'],
+  ];
+
+  assert.equal(model.validateInstances({ nodes, relations: [link] }).hasErrors, false);
+  for (const [relations, code, path] of cases) {
+    expectCode(model.validateInstances({ nodes, relations }), code, path);
+  }
+});

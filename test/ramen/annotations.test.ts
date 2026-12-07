@@ -264,28 +264,53 @@ function personRecords(fixture: Edition): ModelInstanceGraph {
   };
 }
 
+function hasFinding(result: ValidationResult, code: string, path: string): boolean {
+  return result.diagnostics.some((item: Diagnostic): boolean => item.code === code && item.path === path);
+}
+
+function withNote(data: ModelInstanceGraph, properties: Readonly<Record<string, unknown>>): ModelInstanceGraph {
+  const [textRecord, noteRecord] = data.nodes;
+  assert.ok(textRecord && noteRecord);
+  return { ...data, nodes: [textRecord, { ...noteRecord, properties }] };
+}
+
+function withPersonReference(fixture: Edition, data: ModelInstanceGraph): ModelInstanceGraph {
+  const person: ModelInstanceNode = {
+    id: 'personRecord0001',
+    typeId: fixture.person.id,
+    properties: { uuid: '550e8400-e29b-41d4-a716-446655440003', label: 'Ada' },
+  };
+  return {
+    nodes: [...data.nodes, person],
+    relations: [
+      ...data.relations,
+      { id: 'refersTo00000001', typeId: fixture.refers.id, fromId: 'noteRecord000001', toId: person.id },
+    ],
+  };
+}
+
 void test('recorded annotations require a declared type, permitted fields and a selected carrier link', (): void => {
   const fixture: Edition = edition();
   const data: ModelInstanceGraph = personRecords(fixture);
+  assert.equal(fixture.model.validateInstances(data).hasErrors, false);
 
-  assert.equal(
-    fixture.model.validateInstances(data).hasErrors,
-    false,
-    JSON.stringify(fixture.model.validateInstances(data).diagnostics),
-  );
+  const note: Readonly<Record<string, unknown>> = data.nodes[1]?.properties ?? {};
+  const { type: _type, ...untyped } = note;
+  const cases: readonly (readonly [ModelInstanceGraph, string, string])[] = [
+    [withNote(data, untyped), 'RAMEN_INSTANCE_ANNOTATION_REQUIRED', '/nodes/1/properties/type'],
+    [
+      withNote(data, { ...note, unmodelled: true }),
+      'RAMEN_INSTANCE_ANNOTATION_PROPERTY_NOT_ALLOWED',
+      '/nodes/1/properties/unmodelled',
+    ],
+    [{ ...data, relations: [] }, 'RAMEN_INSTANCE_ANNOTATION_RELATION_CARDINALITY', '/nodes/1'],
+    [withPersonReference(fixture, data), 'RAMEN_INSTANCE_ANNOTATION_RELATION_NOT_ALLOWED', '/nodes/1'],
+  ];
 
-  const textRecord: ModelInstanceGraph['nodes'][number] | undefined = data.nodes[0];
-  const noteRecord: ModelInstanceGraph['nodes'][number] | undefined = data.nodes[1];
-  assert.ok(textRecord && noteRecord);
-
-  const extra: ModelInstanceGraph = {
-    ...data,
-    nodes: [textRecord, { ...noteRecord, properties: { ...noteRecord.properties, unmodelled: true } }],
-  };
-  const missingLink: ModelInstanceGraph = { ...data, relations: [] };
-
-  assert.equal(fixture.model.validateInstances(extra).hasErrors, true);
-  assert.equal(fixture.model.validateInstances(missingLink).hasErrors, true);
+  for (const [records, code, path] of cases) {
+    const result: ValidationResult = fixture.model.validateInstances(records);
+    assert.ok(hasFinding(result, code, path), `${code}: ${JSON.stringify(result.diagnostics)}`);
+  }
 });
 
 void test('a selector accepts an object with a type and rejects an incomplete object', (): void => {
@@ -308,7 +333,13 @@ void test('a selector accepts an object with a type and rejects an incomplete ob
   };
 
   assert.equal(fixture.model.validateInstances(selected).hasErrors, false);
-  assert.equal(fixture.model.validateInstances(invalidSelector).hasErrors, true);
+  assert.ok(
+    hasFinding(
+      fixture.model.validateInstances(invalidSelector),
+      'RAMEN_INSTANCE_SELECTOR_TYPE_REQUIRED',
+      '/nodes/1/properties/selector/type',
+    ),
+  );
 });
 
 void test('removal preview names annotation shapes whose relationship rules will change', (): void => {

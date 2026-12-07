@@ -28,7 +28,8 @@ node_modules/
 .env.*
 !.env.example
 
-# IDEs and editors
+# IDEs, editors and assistants
+.claude/
 .idea/
 .vscode/*
 !.vscode/settings.json

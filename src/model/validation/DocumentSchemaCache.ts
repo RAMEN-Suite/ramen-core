@@ -1,4 +1,5 @@
 import { compileSchema, type JsonSchema, type SchemaNode } from 'json-schema-library';
+import { isRecord } from '../JsonValue.js';
 import { SchemaFindings } from './SchemaFindings.js';
 import type { Diagnostic, DiagnosticPath } from './Diagnostics.js';
 
@@ -75,10 +76,6 @@ export class DocumentSchemaCache {
     }
     return true;
   }
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
 function hasIdentifier(value: unknown): value is Record<string, unknown> & { id: string } {

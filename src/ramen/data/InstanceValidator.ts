@@ -23,6 +23,7 @@ import {
 
 import { AnnotationProperties } from '../annotations/Properties.js';
 import { Cardinality } from '../../model/validation/Cardinality.js';
+import { isRecord } from '../../model/JsonValue.js';
 
 import { AnnotationShapes, AnnotationShapeRelation } from '../annotations/Definitions.js';
 import { AnnotationIndex, ResolvedAnnotationShape } from '../annotations/AnnotationIndex.js';
@@ -197,10 +198,9 @@ export class RamenInstanceValidator {
     path: DiagnosticPath = DiagnosticPath.root().property('value'),
     ref?: Id,
   ): readonly Diagnostic[] {
-    const isObject: boolean = selector !== null && typeof selector === 'object' && !Array.isArray(selector);
-    if (!isObject) return [];
+    if (!isRecord(selector)) return [];
 
-    const type: unknown = (selector as Record<string, unknown>)['type'];
+    const type: unknown = selector['type'];
     if (typeof type === 'string' && type.trim().length > 0) return [];
     return [
       Diagnostics.error({

@@ -40,18 +40,17 @@ export class AnnotationShapes {
 
   /** Returns a detached list of annotation shapes declared by the model. */
   public static get(model: Model): readonly AnnotationShape[] {
-    if (model.$schema !== RAMEN_PROJECT_SCHEMA_URI) return [];
-    const document: RamenModelDocument = model as RamenModelDocument;
-    AnnotationShapeSchemaValidator.assertValid({ annotations: document.annotations });
-    return ModelDescriptions.copy(document.annotations);
+    if (!RamenModelFormat.isDocument(model)) return [];
+    const section: unknown = { annotations: model.annotations };
+    AnnotationShapeSchemaValidator.assertValid(section);
+    return ModelDescriptions.copy(section.annotations);
   }
 
   /** Reports whether the model's annotation shapes have the complete serialised shape. */
   public static hasValidSection(model: Model): boolean {
     if (model.ext?.['ramen'] !== undefined) return false;
-    if (model.$schema !== RAMEN_PROJECT_SCHEMA_URI) return true;
-    const document: RamenModelDocument = model as RamenModelDocument;
-    return AnnotationShapeSchemaValidator.isValid({ annotations: document.annotations });
+    if (!RamenModelFormat.isDocument(model)) return true;
+    return AnnotationShapeSchemaValidator.isValid({ annotations: model.annotations });
   }
 
   /** Returns a project model with the annotation appended. */

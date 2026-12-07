@@ -299,11 +299,15 @@ export class RamenEvolution {
         seen.add(id);
 
         const key: string = `${model.id}:${id}`;
-        if (!AnnotationShapeSchemaValidator.isValid({ annotations: [input] })) {
+        const section: unknown = { annotations: [input] };
+        const annotation: AnnotationShape | undefined = AnnotationShapeSchemaValidator.isValid(section)
+          ? section.annotations[0]
+          : undefined;
+        if (!annotation) {
           invalidShapes.add(key);
           continue;
         }
-        records.set(key, { modelId: model.id, annotation: input as AnnotationShape });
+        records.set(key, { modelId: model.id, annotation });
       }
     }
 

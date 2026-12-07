@@ -24,9 +24,8 @@ export class RamenModelFormat {
 
   /** Converts a RAMEN document to the generic model read by the project graph. */
   public static toGeneric(model: Model): Model {
-    if (model.$schema !== RAMEN_PROJECT_SCHEMA_URI) return structuredClone(model);
-    const document: RamenModelDocument = model as RamenModelDocument;
-    const { annotations: _annotations, ...rest } = document;
+    if (!this.isDocument(model)) return structuredClone(model);
+    const { annotations: _annotations, ...rest } = model;
 
     return { ...rest, $schema: MODEL_SCHEMA_URI };
   }

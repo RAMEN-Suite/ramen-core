@@ -50,8 +50,8 @@ export class RamenFiles {
   public static read(input: unknown): readonly Model[] {
     FileParts.assertSchema(this.schema, input);
     const file: RamenFile = input as RamenFile;
-    const models: readonly Model[] = FileParts.split(file).map((model: Model): Model =>
-      RamenModelFormat.isDocument(model) ? ({ ...model, annotations: [] } as RamenModelDocument) : model,
+    const models: readonly Model[] = FileParts.split(file).map((model: Model): Model | RamenModelDocument =>
+      RamenModelFormat.isDocument(model) ? { ...model, annotations: [] } : model,
     );
     const owners: ReadonlyMap<Id, Model> = new Map<Id, Model>(models.map((model: Model): [Id, Model] => [model.id, model]));
     const groups: Map<Id, AnnotationShape[]> = new Map<Id, AnnotationShape[]>();

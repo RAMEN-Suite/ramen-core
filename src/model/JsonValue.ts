@@ -5,14 +5,18 @@ export function jsonValueKey(value: unknown): string {
 
 function canonical(value: unknown): unknown {
   if (Array.isArray(value)) return value.map((item: unknown): unknown => canonical(item));
-  if (value === null || typeof value !== 'object') return value;
+  if (!isRecord(value)) return value;
 
-  const record: Record<string, unknown> = value as Record<string, unknown>;
   return Object.fromEntries(
-    Object.keys(record)
+    Object.keys(value)
       .sort()
-      .map((key: string): [string, unknown] => [key, canonical(record[key])]),
+      .map((key: string): [string, unknown] => [key, canonical(value[key])]),
   );
+}
+
+/** @internal Narrows a non-array object so its members can be read by name. */
+export function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
 /** @internal Freezes a detached JSON tree before sharing it between consumers. */

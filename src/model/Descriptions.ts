@@ -1,3 +1,5 @@
+import { isRecord } from './JsonValue.js';
+
 /** Maximum number of Unicode code points in a model definition's plain-text description. */
 export const DESCRIPTION_MAX_LENGTH: number = 2000;
 
@@ -20,14 +22,13 @@ export class ModelDescriptions {
     return copy;
   }
 
-  private static normalise(value: unknown, path: string): void {
-    if (Array.isArray(value)) {
-      value.forEach((item: unknown, index: number): void => this.normalise(item, `${path}/${index}`));
+  private static normalise(definition: unknown, path: string): void {
+    if (Array.isArray(definition)) {
+      definition.forEach((item: unknown, index: number): void => this.normalise(item, `${path}/${index}`));
       return;
     }
-    if (value === null || typeof value !== 'object') return;
+    if (!isRecord(definition)) return;
 
-    const definition: Record<string, unknown> = value as Record<string, unknown>;
     if ('description' in definition) this.description(definition, path);
 
     for (const key of COLLECTIONS) {

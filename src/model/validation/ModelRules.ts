@@ -103,17 +103,6 @@ export class ModelRules {
           ),
         );
       } else firstIndexByModelId.set(modelImport.modelId, index);
-
-      if (modelImport.modelId === model.id) {
-        diagnostics.push(
-          this.error(
-            VALIDATION_ERROR.IMPORT_SELF_NOT_ALLOWED,
-            `Model '${model.id}' must not import itself.`,
-            path.property('modelId'),
-            model.id,
-          ),
-        );
-      }
     });
   }
 

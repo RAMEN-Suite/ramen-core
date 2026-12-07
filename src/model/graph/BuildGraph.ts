@@ -120,6 +120,20 @@ function resolveImportedModel(
     .property(ownerModelId)
     .property('imports')
     .index(importIndex);
+
+  if (modelImport.modelId === ownerModelId) {
+    state.diagnostics.push(
+      error(
+        VALIDATION_ERROR.IMPORT_SELF_NOT_ALLOWED,
+        `Model '${ownerModelId}' must not import itself.`,
+        importPath.property('modelId'),
+        ownerModelId,
+      ),
+    );
+
+    return;
+  }
+
   const importedModel: Model | undefined = state.modelsById.get(modelImport.modelId);
 
   if (!importedModel) {
@@ -130,6 +144,11 @@ function resolveImportedModel(
     return;
   }
 
+  validateImportPins(modelImport, importedModel, importPath, state);
+  return modelImport.modelId;
+}
+
+function validateImportPins(modelImport: Import, importedModel: Model, importPath: DiagnosticPath, state: GraphBuildState): void {
   if (modelImport.modelUri !== importedModel.$id) {
     state.diagnostics.push(
       error(
@@ -149,7 +168,6 @@ function resolveImportedModel(
       ),
     );
   }
-  return modelImport.modelId;
 }
 
 function buildElementIndexes(state: GraphBuildState): void {

@@ -4,6 +4,7 @@ import { compileSchema, draft2020, JsonError, SchemaNode } from 'json-schema-lib
 import { isUri } from '@hyperjump/uri';
 import { Diagnostic, DiagnosticPath, DiagnosticReport, Diagnostics } from './Diagnostics.js';
 import { VALIDATION_ERROR } from './Codes.js';
+import { jsonValueKey } from '../JsonValue.js';
 import type { ProjectGraph } from '../graph/ProjectGraph.js';
 import type { ModelInstanceGraph } from '../data/InstanceTypes.js';
 
@@ -159,7 +160,7 @@ export class JsonSchemaEvaluator implements ConstraintEvaluator {
       throw new Error(`expected JSON Schema Draft 2020-12`);
     }
 
-    const key: string = JSON.stringify(expression);
+    const key: string = jsonValueKey(expression);
     const cached: SchemaNode | undefined = this.schemas.get(key);
     if (cached) return cached;
 

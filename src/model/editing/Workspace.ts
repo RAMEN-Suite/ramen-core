@@ -40,11 +40,6 @@ interface RemovalIndex {
   readonly relationChildren: Map<string, WorkspaceElement[]>;
 }
 
-/** Resolves a local or qualified reference in the model that contains it. */
-export function pointsTo(ref: Ref, ownerModelId: Id, target: WorkspaceElement): boolean {
-  return keyFor(ref, ownerModelId) === keyOf(target);
-}
-
 function keyOf(item: WorkspaceElement): string {
   return `${item.modelId}:${item.elementId}`;
 }

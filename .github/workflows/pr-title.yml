@@ -14,6 +14,6 @@ permissions: {}
 jobs:
   pr-title:
     name: Conventional
-    uses: RAMEN-Suite/ramen-workflows/.github/workflows/pr-title-node.yml@1b2987df41ccb9abeaf4a2750c890077e123fd86 # v0.2.15
+    uses: RAMEN-Suite/ramen-workflows/.github/workflows/pr-title-node.yml@a1fb9e95cf51cbdbb7b29059878610f59573a506 # v0.2.16
     permissions:
       contents: read # required for actions/checkout to fetch repo contents if this repo is private
